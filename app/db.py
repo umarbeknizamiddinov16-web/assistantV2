@@ -35,7 +35,7 @@ class Mongo:
         return self.db["admin_safety_alerts"]
 
     async def connect(self) -> bool:
-        uri = settings.mongodb_uri
+        uri = settings.mongodb_url
         log.info("Проверка MongoDB URI: prefix=%r, len=%d", uri[:15], len(uri))
         if self.client is None:
             self.client = AsyncIOMotorClient(

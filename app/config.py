@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     )
 
     telegram_bot_token: str
-    mongodb_uri: str = Field(validation_alias=AliasChoices("DB_CONNECTION_STRING", "MONGODB_URI"))
+    mongodb_url: str = Field(validation_alias=AliasChoices("DB_CONNECTION_STRING", "MONGODB_URL"))
     mongodb_db: str = "job_assistant"
     app_env: Literal["development", "production"] = "production"
     trusted_proxy_ips: str = ""
@@ -57,7 +57,7 @@ class Settings(BaseSettings):
     admin_account_ids: str = ""
 
     @field_validator(
-        "mongodb_uri", "telegram_bot_token", "openai_api_key", "openrouter_api_key", mode="before"
+        "mongodb_url", "telegram_bot_token", "openai_api_key", "openrouter_api_key", mode="before"
     )
     @classmethod
     def clean_secrets(cls, v: str) -> str:
