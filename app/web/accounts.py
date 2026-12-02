@@ -13,10 +13,12 @@ from datetime import datetime, timedelta, timezone
 
 from pymongo.errors import DuplicateKeyError
 
+from app.config import settings
 from app.db import mongo
 
 SESSION_DAYS = 30
 MIN_PASSWORD = 8
+MIN_RECOVERY_PASSWORD = 12
 _LOGIN_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{2,31}$")
 _EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s.]{2,}$")
 _N, _R, _P = 2**14, 8, 1
@@ -24,6 +26,15 @@ _N, _R, _P = 2**14, 8, 1
 
 def normalize_email(email: str) -> str:
     return (email or "").strip().lower()
+
+
+def is_admin_email(email: str) -> bool:
+    normalized = normalize_email(email)
+    return normalized in {
+        normalize_email(value)
+        for value in settings.admin_emails.split(",")
+        if value.strip()
+    }
 
 
 def normalize_login(login: str) -> str:
@@ -51,6 +62,10 @@ class AuthError(Exception):
 
 
 BAD_CREDENTIALS = "Неверный логин, пароль или email."
+ACCOUNT_BLOCKED_MESSAGE = (
+    "Аккаунт добавлен в чёрный список и заблокирован. Вход недоступен. "
+    "Если вы считаете это ошибкой, свяжитесь с администрацией."
+)
 _DUMMY_HASH = "scrypt$AAAAAAAAAAAAAAAAAAAAAA==$" + "A" * 43 + "="
 
 
@@ -68,7 +83,8 @@ async def hash_password(password: str) -> str:
     return "scrypt$" + base64.b64encode(salt).decode() + "$" + base64.b64encode(digest).decode()
 
 
-async def verify_password(password: str, stored: str) -> bool:
+async def verify_password(password: str, stored: str | None) -> bool:
+    stored = stored or _DUMMY_HASH
     try:
         _, salt_b64, digest_b64 = stored.split("$")
         salt, expected = base64.b64decode(salt_b64), base64.b64decode(digest_b64)
@@ -98,6 +114,7 @@ async def create_account(
     *,
     password_hash: str | None = None,
     telegram_id: int | None = None,
+    language: str = "ru",
 ) -> dict:
     """Создаёт аккаунт. Бросает AccountConflict, если email / логин / Telegram уже заняты.
 
@@ -105,6 +122,8 @@ async def create_account(
     и фильтры, которые пользователь уже завёл в боте до появления аккаунтов. Иначе берётся случайный
     отрицательный ключ.
     """
+    if is_admin_email(email):
+        raise AccountConflict("email")
     password_hash = password_hash or await hash_password(password)
     key = _random_user_key()
     if telegram_id is not None and not await mongo.web_accounts.find_one({"user_key": telegram_id}):
@@ -117,6 +136,7 @@ async def create_account(
             "password_hash": password_hash,
             "user_key": key,
             "created_at": _now(),
+            "language": language,
         }
         if login:
             doc["login"] = login
@@ -142,6 +162,20 @@ async def get_account_by_email(email: str) -> dict | None:
     return await mongo.web_accounts.find_one({"email": email})
 
 
+async def get_account_by_id(account_id) -> dict | None:
+    return await mongo.web_accounts.find_one({"_id": account_id})
+
+
+async def set_language(account_id, language: str) -> bool:
+    if language not in {"ru", "uz", "kk", "ky", "tg", "tk"}:
+        raise ValueError("Unsupported language.")
+    result = await mongo.web_accounts.update_one(
+        {"_id": account_id},
+        {"$set": {"language": language}},
+    )
+    return result.matched_count == 1
+
+
 async def claim_login(account_id, login: str) -> bool:
     """Закрепляет логин за старым аккаунтом, у которого его ещё нет. False, если логин занят."""
     try:
@@ -163,6 +197,8 @@ async def authenticate(login: str, email: str, password: str) -> dict:
     ok = await verify_password(password, account["password_hash"] if account else _DUMMY_HASH)
     if not account or not ok:
         raise AuthError(BAD_CREDENTIALS)
+    if account.get("admin_blocked"):
+        raise AuthError(ACCOUNT_BLOCKED_MESSAGE, 403)
 
     own = account.get("login")
     if own:
@@ -223,7 +259,8 @@ async def account_for_token(token: str | None) -> dict | None:
     sess = await mongo.web_sessions.find_one({"token_hash": _token_hash(token)})
     if not sess or sess["expires_at"] <= _now():
         return None
-    return await mongo.web_accounts.find_one({"_id": sess["account_id"]})
+    account = await mongo.web_accounts.find_one({"_id": sess["account_id"]})
+    return None if account and account.get("admin_blocked") else account
 
 
 async def delete_session(token: str | None) -> None:

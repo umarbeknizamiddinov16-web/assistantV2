@@ -1,0 +1,2945 @@
+{
+  "source": "GeoNames",
+  "license": "CC BY 4.0",
+  "updated_at": "2026-11-28T13:53:15.958723+00:00",
+  "countries": {
+    "UZ": [
+      {
+        "id": "1514588",
+        "name": "Andijon"
+      },
+      {
+        "id": "1514581",
+        "name": "Angren"
+      },
+      {
+        "id": "1513271",
+        "name": "Asaka"
+      },
+      {
+        "id": "1514402",
+        "name": "Bekobod"
+      },
+      {
+        "id": "1514396",
+        "name": "Bektemir"
+      },
+      {
+        "id": "1514387",
+        "name": "Beruniy"
+      },
+      {
+        "id": "1514382",
+        "name": "Beshariq"
+      },
+      {
+        "id": "1217703",
+        "name": "Beshkent"
+      },
+      {
+        "id": "1217734",
+        "name": "Boysun"
+      },
+      {
+        "id": "1514330",
+        "name": "Bo‘ka"
+      },
+      {
+        "id": "1217662",
+        "name": "Bukhara"
+      },
+      {
+        "id": "1217658",
+        "name": "Bulung’ur Shahri"
+      },
+      {
+        "id": "1514315",
+        "name": "Burchmulla"
+      },
+      {
+        "id": "1217595",
+        "name": "Charxin"
+      },
+      {
+        "id": "1217569",
+        "name": "Chelak"
+      },
+      {
+        "id": "1514219",
+        "name": "Chinobod"
+      },
+      {
+        "id": "1514215",
+        "name": "Chinoz"
+      },
+      {
+        "id": "1514210",
+        "name": "Chirchiq"
+      },
+      {
+        "id": "1217540",
+        "name": "Chiroqchi"
+      },
+      {
+        "id": "1514258",
+        "name": "Chortoq"
+      },
+      {
+        "id": "1514192",
+        "name": "Chust"
+      },
+      {
+        "id": "1217512",
+        "name": "Dahbed"
+      },
+      {
+        "id": "1514174",
+        "name": "Dardoq"
+      },
+      {
+        "id": "1512480",
+        "name": "Dashtobod"
+      },
+      {
+        "id": "1217474",
+        "name": "Denov"
+      },
+      {
+        "id": "1514125",
+        "name": "Do’stlik Shahri"
+      },
+      {
+        "id": "1514140",
+        "name": "Druzhba"
+      },
+      {
+        "id": "1538551",
+        "name": "Eskiarab"
+      },
+      {
+        "id": "1514019",
+        "name": "Fergana"
+      },
+      {
+        "id": "1514011",
+        "name": "Gagarin Shahri"
+      },
+      {
+        "id": "1217340",
+        "name": "Galaosiyo Shahri"
+      },
+      {
+        "id": "1513990",
+        "name": "Gazli"
+      },
+      {
+        "id": "1513966",
+        "name": "Guliston"
+      },
+      {
+        "id": "1513962",
+        "name": "Gurlan"
+      },
+      {
+        "id": "1513996",
+        "name": "G‘azalkent"
+      },
+      {
+        "id": "1513992",
+        "name": "G‘ozg‘on"
+      },
+      {
+        "id": "1217262",
+        "name": "G‘uzor"
+      },
+      {
+        "id": "1514008",
+        "name": "G’allaorol Shahri"
+      },
+      {
+        "id": "1513983",
+        "name": "G’ijduvon Shahri"
+      },
+      {
+        "id": "1512298",
+        "name": "G’oliblar Qishlog’i"
+      },
+      {
+        "id": "1513650",
+        "name": "Hamza"
+      },
+      {
+        "id": "1513655",
+        "name": "Haqqulobod"
+      },
+      {
+        "id": "1513957",
+        "name": "Hazorasp"
+      },
+      {
+        "id": "1513609",
+        "name": "Hazratishoh"
+      },
+      {
+        "id": "1217215",
+        "name": "Ishtixon Shahri"
+      },
+      {
+        "id": "1513900",
+        "name": "Iskandar"
+      },
+      {
+        "id": "1513889",
+        "name": "Izboskan"
+      },
+      {
+        "id": "1514109",
+        "name": "Jalolquduq"
+      },
+      {
+        "id": "1513886",
+        "name": "Jizzax"
+      },
+      {
+        "id": "1217414",
+        "name": "Jomboy Shahri"
+      },
+      {
+        "id": "1217362",
+        "name": "Juma Shahri"
+      },
+      {
+        "id": "601358",
+        "name": "Karakalpakiya"
+      },
+      {
+        "id": "1217084",
+        "name": "Karakul’"
+      },
+      {
+        "id": "1216982",
+        "name": "Kattaqo’rg’on Shahri"
+      },
+      {
+        "id": "601349",
+        "name": "Kegeyli Shahar"
+      },
+      {
+        "id": "1513555",
+        "name": "Kirguli"
+      },
+      {
+        "id": "1216787",
+        "name": "Kitob"
+      },
+      {
+        "id": "1217180",
+        "name": "Kogon Shahri"
+      },
+      {
+        "id": "1217007",
+        "name": "Koson"
+      },
+      {
+        "id": "1513714",
+        "name": "Kosonsoy"
+      },
+      {
+        "id": "1514225",
+        "name": "Kyzyldzhar"
+      },
+      {
+        "id": "1513245",
+        "name": "Manghit"
+      },
+      {
+        "id": "1513243",
+        "name": "Marg‘ilon"
+      },
+      {
+        "id": "1513242",
+        "name": "Marhamat"
+      },
+      {
+        "id": "1216475",
+        "name": "Muborak"
+      },
+      {
+        "id": "601299",
+        "name": "Mŭynoq"
+      },
+      {
+        "id": "1513157",
+        "name": "Namangan"
+      },
+      {
+        "id": "1513132",
+        "name": "Navbahor"
+      },
+      {
+        "id": "1513131",
+        "name": "Navoiy"
+      },
+      {
+        "id": "1215736",
+        "name": "Nishon Tumani"
+      },
+      {
+        "id": "1513092",
+        "name": "Novyy Turtkul’"
+      },
+      {
+        "id": "601294",
+        "name": "Nukus"
+      },
+      {
+        "id": "1513087",
+        "name": "Nurota"
+      },
+      {
+        "id": "1513072",
+        "name": "Ohangaron"
+      },
+      {
+        "id": "1513064",
+        "name": "Olmaliq"
+      },
+      {
+        "id": "1217907",
+        "name": "Olot Shahri"
+      },
+      {
+        "id": "1514615",
+        "name": "Oltiariq"
+      },
+      {
+        "id": "601417",
+        "name": "Oltinko‘l"
+      },
+      {
+        "id": "1514668",
+        "name": "Oqqo‘rg‘on"
+      },
+      {
+        "id": "1217926",
+        "name": "Oqtosh"
+      },
+      {
+        "id": "1514716",
+        "name": "Oyim"
+      },
+      {
+        "id": "1513017",
+        "name": "Parkent"
+      },
+      {
+        "id": "1513038",
+        "name": "Paxtakor Shahri"
+      },
+      {
+        "id": "1513040",
+        "name": "Paxtaobod"
+      },
+      {
+        "id": "1216430",
+        "name": "Payariq Shahri"
+      },
+      {
+        "id": "1513011",
+        "name": "Payshamba Shahri"
+      },
+      {
+        "id": "1512986",
+        "name": "Piskent"
+      },
+      {
+        "id": "1513023",
+        "name": "Pop"
+      },
+      {
+        "id": "1513010",
+        "name": "Poytug‘"
+      },
+      {
+        "id": "1216318",
+        "name": "Po‘loti"
+      },
+      {
+        "id": "1216311",
+        "name": "Qarshi"
+      },
+      {
+        "id": "1513567",
+        "name": "Qibray"
+      },
+      {
+        "id": "1532845",
+        "name": "Qizilcha"
+      },
+      {
+        "id": "1513288",
+        "name": "Qiziltepa"
+      },
+      {
+        "id": "1513953",
+        "name": "Qorasuv"
+      },
+      {
+        "id": "1217035",
+        "name": "Qorovulbozor"
+      },
+      {
+        "id": "1512979",
+        "name": "Qo‘qon"
+      },
+      {
+        "id": "1513364",
+        "name": "Qo‘rg‘ontepa"
+      },
+      {
+        "id": "1512978",
+        "name": "Qo’shko’pir"
+      },
+      {
+        "id": "1526979",
+        "name": "Quva"
+      },
+      {
+        "id": "1513331",
+        "name": "Quvasoy"
+      },
+      {
+        "id": "601323",
+        "name": "Qŭnghirot"
+      },
+      {
+        "id": "1512955",
+        "name": "Rishton"
+      },
+      {
+        "id": "1216290",
+        "name": "Romitan Shahri"
+      },
+      {
+        "id": "1512934",
+        "name": "Salor"
+      },
+      {
+        "id": "1216265",
+        "name": "Samarkand"
+      },
+      {
+        "id": "1216187",
+        "name": "Shahrisabz"
+      },
+      {
+        "id": "1512832",
+        "name": "Shahrixon"
+      },
+      {
+        "id": "1512838",
+        "name": "Shofirkon Shahri"
+      },
+      {
+        "id": "1216189",
+        "name": "Shohimardon"
+      },
+      {
+        "id": "1512790",
+        "name": "Shovot"
+      },
+      {
+        "id": "1216115",
+        "name": "Sho‘rchi"
+      },
+      {
+        "id": "1512792",
+        "name": "Sho‘rsuv"
+      },
+      {
+        "id": "601278",
+        "name": "Shumanay"
+      },
+      {
+        "id": "1512770",
+        "name": "Sirdaryo"
+      },
+      {
+        "id": "1538533",
+        "name": "Sultonobod"
+      },
+      {
+        "id": "1512742",
+        "name": "Sŭqoq"
+      },
+      {
+        "id": "1512569",
+        "name": "Tashkent"
+      },
+      {
+        "id": "10974665",
+        "name": "Tinchlik"
+      },
+      {
+        "id": "1215957",
+        "name": "Tirmiz"
+      },
+      {
+        "id": "1512658",
+        "name": "Toshbuloq"
+      },
+      {
+        "id": "1512568",
+        "name": "Toshloq"
+      },
+      {
+        "id": "1512549",
+        "name": "To‘rqao‘rg‘on"
+      },
+      {
+        "id": "1512524",
+        "name": "Tŭytepa"
+      },
+      {
+        "id": "1512506",
+        "name": "Uchkuduk"
+      },
+      {
+        "id": "1512501",
+        "name": "Uchqŭrghon Shahri"
+      },
+      {
+        "id": "1512473",
+        "name": "Urganch"
+      },
+      {
+        "id": "1215839",
+        "name": "Urgut Shahri"
+      },
+      {
+        "id": "1512449",
+        "name": "Uychi"
+      },
+      {
+        "id": "1512423",
+        "name": "Vobkent Shahri"
+      },
+      {
+        "id": "1513604",
+        "name": "Xiva"
+      },
+      {
+        "id": "1513578",
+        "name": "Xonobod"
+      },
+      {
+        "id": "1513600",
+        "name": "Xo‘jaobod"
+      },
+      {
+        "id": "601339",
+        "name": "Xo‘jayli Shahri"
+      },
+      {
+        "id": "1513491",
+        "name": "Yangi Marg‘ilon"
+      },
+      {
+        "id": "1512372",
+        "name": "Yangiobod"
+      },
+      {
+        "id": "1512350",
+        "name": "Yangiqo‘rg‘on"
+      },
+      {
+        "id": "1512348",
+        "name": "Yangirabot"
+      },
+      {
+        "id": "1512342",
+        "name": "Yangiyer"
+      },
+      {
+        "id": "1512339",
+        "name": "Yangiyŭl"
+      },
+      {
+        "id": "1512320",
+        "name": "Yaypan"
+      },
+      {
+        "id": "1512287",
+        "name": "Zafar"
+      },
+      {
+        "id": "1215694",
+        "name": "Zomin Shaharchasi"
+      },
+      {
+        "id": "1512464",
+        "name": "Ŭrtaowul"
+      }
+    ],
+    "KZ": [
+      {
+        "id": "1526970",
+        "name": "Abay"
+      },
+      {
+        "id": "1526900",
+        "name": "Akbakay"
+      },
+      {
+        "id": "610743",
+        "name": "Akkistau"
+      },
+      {
+        "id": "1526443",
+        "name": "Akkol"
+      },
+      {
+        "id": "1526797",
+        "name": "Akkol’"
+      },
+      {
+        "id": "1521381",
+        "name": "Akkuly"
+      },
+      {
+        "id": "1524298",
+        "name": "Aksu"
+      },
+      {
+        "id": "1526636",
+        "name": "Aksu-Ayuly"
+      },
+      {
+        "id": "1526648",
+        "name": "Aksuat"
+      },
+      {
+        "id": "1526619",
+        "name": "Aktas"
+      },
+      {
+        "id": "610612",
+        "name": "Aktau"
+      },
+      {
+        "id": "610611",
+        "name": "Aktobe"
+      },
+      {
+        "id": "1526573",
+        "name": "Aktogay"
+      },
+      {
+        "id": "1526384",
+        "name": "Almaty"
+      },
+      {
+        "id": "1516438",
+        "name": "Altay"
+      },
+      {
+        "id": "1538012",
+        "name": "Altayskiy"
+      },
+      {
+        "id": "1523986",
+        "name": "Altynemel"
+      },
+      {
+        "id": "1526274",
+        "name": "Aqadyr"
+      },
+      {
+        "id": "610613",
+        "name": "Aqsay"
+      },
+      {
+        "id": "1526272",
+        "name": "Aqshataū"
+      },
+      {
+        "id": "1526268",
+        "name": "Aqtoghay"
+      },
+      {
+        "id": "1526265",
+        "name": "Aral"
+      },
+      {
+        "id": "1526193",
+        "name": "Arkalyk"
+      },
+      {
+        "id": "1526168",
+        "name": "Arys"
+      },
+      {
+        "id": "1526081",
+        "name": "Ashchysay"
+      },
+      {
+        "id": "1526273",
+        "name": "Astana"
+      },
+      {
+        "id": "1526059",
+        "name": "Astrakhanka"
+      },
+      {
+        "id": "1526055",
+        "name": "Asubulak"
+      },
+      {
+        "id": "1522643",
+        "name": "Asyqata"
+      },
+      {
+        "id": "1524138",
+        "name": "Atakent"
+      },
+      {
+        "id": "1517471",
+        "name": "Atameken"
+      },
+      {
+        "id": "1526038",
+        "name": "Atbasar"
+      },
+      {
+        "id": "610529",
+        "name": "Atyrau"
+      },
+      {
+        "id": "1526021",
+        "name": "Auezov"
+      },
+      {
+        "id": "1525988",
+        "name": "Ayagoz"
+      },
+      {
+        "id": "1518462",
+        "name": "Ayat"
+      },
+      {
+        "id": "1525973",
+        "name": "Ayatskiy"
+      },
+      {
+        "id": "610416",
+        "name": "Badamsha"
+      },
+      {
+        "id": "1521368",
+        "name": "Baikonur"
+      },
+      {
+        "id": "1525850",
+        "name": "Bakanas"
+      },
+      {
+        "id": "1525809",
+        "name": "Balkashino"
+      },
+      {
+        "id": "1522642",
+        "name": "Balpyk Bi"
+      },
+      {
+        "id": "1525798",
+        "name": "Balqash"
+      },
+      {
+        "id": "610445",
+        "name": "Balykshi"
+      },
+      {
+        "id": "610398",
+        "name": "Bautino"
+      },
+      {
+        "id": "1525650",
+        "name": "Bayanaul"
+      },
+      {
+        "id": "610389",
+        "name": "Baychunas"
+      },
+      {
+        "id": "610386",
+        "name": "Bayganin"
+      },
+      {
+        "id": "1525576",
+        "name": "Bayzhansay"
+      },
+      {
+        "id": "1535059",
+        "name": "Belköl"
+      },
+      {
+        "id": "1525506",
+        "name": "Belogorskiy"
+      },
+      {
+        "id": "1525490",
+        "name": "Belousovka"
+      },
+      {
+        "id": "1525199",
+        "name": "Besqaraghay"
+      },
+      {
+        "id": "1525376",
+        "name": "Bestobe"
+      },
+      {
+        "id": "610298",
+        "name": "Beyneu"
+      },
+      {
+        "id": "1532249",
+        "name": "Birlestik"
+      },
+      {
+        "id": "1525295",
+        "name": "Bishkul"
+      },
+      {
+        "id": "1525223",
+        "name": "Boko"
+      },
+      {
+        "id": "1525134",
+        "name": "Borodulikha"
+      },
+      {
+        "id": "1525121",
+        "name": "Borovskoy"
+      },
+      {
+        "id": "1525014",
+        "name": "Bulayevo"
+      },
+      {
+        "id": "610164",
+        "name": "Burlin"
+      },
+      {
+        "id": "1524958",
+        "name": "Burunday"
+      },
+      {
+        "id": "1525126",
+        "name": "Būrabay"
+      },
+      {
+        "id": "610132",
+        "name": "Chapayev"
+      },
+      {
+        "id": "1537856",
+        "name": "Chiganak"
+      },
+      {
+        "id": "1520381",
+        "name": "Denisovka"
+      },
+      {
+        "id": "1524606",
+        "name": "Derzhavinsk"
+      },
+      {
+        "id": "1524571",
+        "name": "Dolinka"
+      },
+      {
+        "id": "610023",
+        "name": "Dossor"
+      },
+      {
+        "id": "1524537",
+        "name": "Druzhba"
+      },
+      {
+        "id": "1524484",
+        "name": "Dzerzhinskoye"
+      },
+      {
+        "id": "1524451",
+        "name": "Dzhambul"
+      },
+      {
+        "id": "1521998",
+        "name": "Egindiköl"
+      },
+      {
+        "id": "1524325",
+        "name": "Ekibastuz"
+      },
+      {
+        "id": "609924",
+        "name": "Embi"
+      },
+      {
+        "id": "1523741",
+        "name": "Esik"
+      },
+      {
+        "id": "1524296",
+        "name": "Esil"
+      },
+      {
+        "id": "609906",
+        "name": "Fort-Shevchenko"
+      },
+      {
+        "id": "1524282",
+        "name": "Fyodorov"
+      },
+      {
+        "id": "1524227",
+        "name": "Glubokoye"
+      },
+      {
+        "id": "1524182",
+        "name": "Granitogorsk"
+      },
+      {
+        "id": "609798",
+        "name": "Inderbor"
+      },
+      {
+        "id": "1523768",
+        "name": "Irtyshsk"
+      },
+      {
+        "id": "1539153",
+        "name": "Jıbek joly"
+      },
+      {
+        "id": "1524245",
+        "name": "Kalbatau"
+      },
+      {
+        "id": "1523605",
+        "name": "Kalkaman"
+      },
+      {
+        "id": "608679",
+        "name": "Kandyagash"
+      },
+      {
+        "id": "1519936",
+        "name": "Karaaul"
+      },
+      {
+        "id": "1523470",
+        "name": "Karabas"
+      },
+      {
+        "id": "609655",
+        "name": "Karagandy"
+      },
+      {
+        "id": "1523149",
+        "name": "Karasu"
+      },
+      {
+        "id": "1519938",
+        "name": "Karatau"
+      },
+      {
+        "id": "609537",
+        "name": "Karaton"
+      },
+      {
+        "id": "1522862",
+        "name": "Kazalinsk"
+      },
+      {
+        "id": "609454",
+        "name": "Kaztalovka"
+      },
+      {
+        "id": "1521351",
+        "name": "Kazygurt"
+      },
+      {
+        "id": "1522818",
+        "name": "Kegen"
+      },
+      {
+        "id": "12228179",
+        "name": "Kengir"
+      },
+      {
+        "id": "1522751",
+        "name": "Kentau"
+      },
+      {
+        "id": "1522714",
+        "name": "Khantau"
+      },
+      {
+        "id": "1522684",
+        "name": "Khorgos"
+      },
+      {
+        "id": "609404",
+        "name": "Khromtau"
+      },
+      {
+        "id": "1521401",
+        "name": "Kishkenekol’"
+      },
+      {
+        "id": "1522503",
+        "name": "Kokpekty"
+      },
+      {
+        "id": "1522203",
+        "name": "Kokshetau"
+      },
+      {
+        "id": "1522466",
+        "name": "Koktal"
+      },
+      {
+        "id": "1522447",
+        "name": "Kokterek"
+      },
+      {
+        "id": "1525504",
+        "name": "Koktobe"
+      },
+      {
+        "id": "1519948",
+        "name": "Konayev"
+      },
+      {
+        "id": "1524243",
+        "name": "Korday"
+      },
+      {
+        "id": "1519928",
+        "name": "Kostanay"
+      },
+      {
+        "id": "1522026",
+        "name": "Krasnogorskiy"
+      },
+      {
+        "id": "609167",
+        "name": "Krugloozërnoye"
+      },
+      {
+        "id": "1521292",
+        "name": "Kulan"
+      },
+      {
+        "id": "1520885",
+        "name": "Kurchatov"
+      },
+      {
+        "id": "1521762",
+        "name": "Kurchum"
+      },
+      {
+        "id": "609919",
+        "name": "Kuryk"
+      },
+      {
+        "id": "1521677",
+        "name": "Kushoky"
+      },
+      {
+        "id": "1519922",
+        "name": "Kyzylorda"
+      },
+      {
+        "id": "1521425",
+        "name": "Kyzylzhar"
+      },
+      {
+        "id": "1521379",
+        "name": "Lenger"
+      },
+      {
+        "id": "1521365",
+        "name": "Leninskiy"
+      },
+      {
+        "id": "1521315",
+        "name": "Lisakovsk"
+      },
+      {
+        "id": "1521296",
+        "name": "Lugansk"
+      },
+      {
+        "id": "1521293",
+        "name": "Lugovoy"
+      },
+      {
+        "id": "608915",
+        "name": "Makhambet"
+      },
+      {
+        "id": "1521230",
+        "name": "Makinsk"
+      },
+      {
+        "id": "1534565",
+        "name": "Maleyevsk"
+      },
+      {
+        "id": "608880",
+        "name": "Mangistau"
+      },
+      {
+        "id": "1521126",
+        "name": "Maqanshy"
+      },
+      {
+        "id": "608872",
+        "name": "Maqat"
+      },
+      {
+        "id": "608867",
+        "name": "Martuk"
+      },
+      {
+        "id": "1521079",
+        "name": "Matay"
+      },
+      {
+        "id": "1521048",
+        "name": "Mayqayyng"
+      },
+      {
+        "id": "1520969",
+        "name": "Merke"
+      },
+      {
+        "id": "608816",
+        "name": "Miyaly"
+      },
+      {
+        "id": "1524265",
+        "name": "Moyynkum"
+      },
+      {
+        "id": "1520844",
+        "name": "Moyynty"
+      },
+      {
+        "id": "608778",
+        "name": "Munayshy"
+      },
+      {
+        "id": "1520789",
+        "name": "Mynaral"
+      },
+      {
+        "id": "1518945",
+        "name": "Myrzakent"
+      },
+      {
+        "id": "1520747",
+        "name": "Narynkol"
+      },
+      {
+        "id": "1520660",
+        "name": "Novaya Bukhtarma"
+      },
+      {
+        "id": "1520627",
+        "name": "Novodolinskiy"
+      },
+      {
+        "id": "1535379",
+        "name": "Novoishimskiy"
+      },
+      {
+        "id": "1516789",
+        "name": "Novokazalinsk"
+      },
+      {
+        "id": "1522605",
+        "name": "Nura"
+      },
+      {
+        "id": "1520474",
+        "name": "Ognyovka"
+      },
+      {
+        "id": "608668",
+        "name": "Oral"
+      },
+      {
+        "id": "1520327",
+        "name": "Osakarovka"
+      },
+      {
+        "id": "1524308",
+        "name": "Otegen Batyra"
+      },
+      {
+        "id": "1520281",
+        "name": "Oytal"
+      },
+      {
+        "id": "608647",
+        "name": "Oyyl"
+      },
+      {
+        "id": "1537253",
+        "name": "Ozernyy"
+      },
+      {
+        "id": "1520240",
+        "name": "Pavlodar"
+      },
+      {
+        "id": "608629",
+        "name": "Peremetnoe"
+      },
+      {
+        "id": "1520208",
+        "name": "Pervomayka"
+      },
+      {
+        "id": "1520196",
+        "name": "Pervorossiyskoye"
+      },
+      {
+        "id": "1520172",
+        "name": "Petropavl"
+      },
+      {
+        "id": "1526522",
+        "name": "Prigorodnoye"
+      },
+      {
+        "id": "7536148",
+        "name": "Priozersk"
+      },
+      {
+        "id": "13535800",
+        "name": "Qabilanbek"
+      },
+      {
+        "id": "1522348",
+        "name": "Qarabalyq"
+      },
+      {
+        "id": "1519935",
+        "name": "Qarazhal"
+      },
+      {
+        "id": "1519934",
+        "name": "Qarqaraly"
+      },
+      {
+        "id": "1519933",
+        "name": "Qarsaqbay"
+      },
+      {
+        "id": "1519932",
+        "name": "Qashar"
+      },
+      {
+        "id": "1525658",
+        "name": "Qogham"
+      },
+      {
+        "id": "609123",
+        "name": "Qulsary"
+      },
+      {
+        "id": "1519924",
+        "name": "Qusmuryn"
+      },
+      {
+        "id": "1521370",
+        "name": "Ridder"
+      },
+      {
+        "id": "1519843",
+        "name": "Rudnyy"
+      },
+      {
+        "id": "1519776",
+        "name": "Saksaul’skiy"
+      },
+      {
+        "id": "1519725",
+        "name": "Saran"
+      },
+      {
+        "id": "1519691",
+        "name": "Sarqant"
+      },
+      {
+        "id": "1519673",
+        "name": "Saryaghash"
+      },
+      {
+        "id": "1519625",
+        "name": "Sarykamys"
+      },
+      {
+        "id": "1520947",
+        "name": "Sarykemer"
+      },
+      {
+        "id": "1519580",
+        "name": "Saryozek"
+      },
+      {
+        "id": "1519563",
+        "name": "Saryshaghan"
+      },
+      {
+        "id": "1519516",
+        "name": "Sastobe"
+      },
+      {
+        "id": "1520692",
+        "name": "Satpayev"
+      },
+      {
+        "id": "1517410",
+        "name": "Saumalkol’"
+      },
+      {
+        "id": "608402",
+        "name": "Say-Otes"
+      },
+      {
+        "id": "1519463",
+        "name": "Sayaq"
+      },
+      {
+        "id": "608413",
+        "name": "Saykhin"
+      },
+      {
+        "id": "1519422",
+        "name": "Semey"
+      },
+      {
+        "id": "1519385",
+        "name": "Sergeyevka"
+      },
+      {
+        "id": "1519333",
+        "name": "Shakhan"
+      },
+      {
+        "id": "1519327",
+        "name": "Shakhtinsk"
+      },
+      {
+        "id": "608362",
+        "name": "Shalkar"
+      },
+      {
+        "id": "608359",
+        "name": "Shalqar"
+      },
+      {
+        "id": "1529724",
+        "name": "Shalqīya"
+      },
+      {
+        "id": "1519277",
+        "name": "Shantobe"
+      },
+      {
+        "id": "1519275",
+        "name": "Shar"
+      },
+      {
+        "id": "1524889",
+        "name": "Shardara"
+      },
+      {
+        "id": "1524871",
+        "name": "Shayan"
+      },
+      {
+        "id": "1519244",
+        "name": "Shchuchinsk"
+      },
+      {
+        "id": "1519230",
+        "name": "Shelek"
+      },
+      {
+        "id": "1519226",
+        "name": "Shemonaikha"
+      },
+      {
+        "id": "608324",
+        "name": "Shetpe"
+      },
+      {
+        "id": "1524801",
+        "name": "Shiyeli"
+      },
+      {
+        "id": "1524703",
+        "name": "Sholakkorgan"
+      },
+      {
+        "id": "1519050",
+        "name": "Shortandy"
+      },
+      {
+        "id": "1519030",
+        "name": "Shu"
+      },
+      {
+        "id": "608271",
+        "name": "Shubarkuduk"
+      },
+      {
+        "id": "1537909",
+        "name": "Shubarköl"
+      },
+      {
+        "id": "608270",
+        "name": "Shubarshi"
+      },
+      {
+        "id": "1518980",
+        "name": "Shymkent"
+      },
+      {
+        "id": "610091",
+        "name": "Shyngyrlau"
+      },
+      {
+        "id": "1518936",
+        "name": "Smirnovo"
+      },
+      {
+        "id": "1537939",
+        "name": "Stepnogorsk"
+      },
+      {
+        "id": "1518768",
+        "name": "Stepnyak"
+      },
+      {
+        "id": "1518687",
+        "name": "Suykbulak"
+      },
+      {
+        "id": "1522035",
+        "name": "Taiynsha"
+      },
+      {
+        "id": "1518542",
+        "name": "Taldykorgan"
+      },
+      {
+        "id": "1518518",
+        "name": "Talghar"
+      },
+      {
+        "id": "1518511",
+        "name": "Talshik"
+      },
+      {
+        "id": "1516905",
+        "name": "Taraz"
+      },
+      {
+        "id": "1518431",
+        "name": "Tasbuget"
+      },
+      {
+        "id": "609721",
+        "name": "Tasqala"
+      },
+      {
+        "id": "1518380",
+        "name": "Tasty"
+      },
+      {
+        "id": "12400523",
+        "name": "Tasty-Taldy"
+      },
+      {
+        "id": "608053",
+        "name": "Taūshyq"
+      },
+      {
+        "id": "608036",
+        "name": "Temir"
+      },
+      {
+        "id": "1518266",
+        "name": "Temirlanovka"
+      },
+      {
+        "id": "1518262",
+        "name": "Temirtau"
+      },
+      {
+        "id": "609915",
+        "name": "Terekti"
+      },
+      {
+        "id": "1523662",
+        "name": "Terengköl"
+      },
+      {
+        "id": "1518203",
+        "name": "Terenozek"
+      },
+      {
+        "id": "1518009",
+        "name": "Timiryazevo"
+      },
+      {
+        "id": "1518139",
+        "name": "Tobol"
+      },
+      {
+        "id": "1518112",
+        "name": "Tokarevka"
+      },
+      {
+        "id": "1518062",
+        "name": "Torghay"
+      },
+      {
+        "id": "1518019",
+        "name": "Troyebratskiy"
+      },
+      {
+        "id": "1520025",
+        "name": "Tughyl"
+      },
+      {
+        "id": "1517501",
+        "name": "Turar Ryskulov"
+      },
+      {
+        "id": "1517957",
+        "name": "Turgen"
+      },
+      {
+        "id": "1517945",
+        "name": "Turkistan"
+      },
+      {
+        "id": "1517880",
+        "name": "Tyul’kubas"
+      },
+      {
+        "id": "9858283",
+        "name": "Tyuratam"
+      },
+      {
+        "id": "1525197",
+        "name": "Ulken Naryn"
+      },
+      {
+        "id": "1517743",
+        "name": "Ulytau"
+      },
+      {
+        "id": "1517808",
+        "name": "Ul’ba"
+      },
+      {
+        "id": "828390",
+        "name": "Umirzak"
+      },
+      {
+        "id": "1517721",
+        "name": "Urzhar"
+      },
+      {
+        "id": "1517637",
+        "name": "Ushtobe"
+      },
+      {
+        "id": "1517474",
+        "name": "Verkhniye Kayrakty"
+      },
+      {
+        "id": "608722",
+        "name": "Xamït Erğalïyev awılı"
+      },
+      {
+        "id": "1517305",
+        "name": "Yavlenka"
+      },
+      {
+        "id": "1524302",
+        "name": "Yereymentau"
+      },
+      {
+        "id": "1517136",
+        "name": "Yrghyz"
+      },
+      {
+        "id": "1517092",
+        "name": "Zaporozhye"
+      },
+      {
+        "id": "1537947",
+        "name": "Zavodskoy"
+      },
+      {
+        "id": "1517060",
+        "name": "Zaysan"
+      },
+      {
+        "id": "1520590",
+        "name": "Zhabagly"
+      },
+      {
+        "id": "1517020",
+        "name": "Zhaksy"
+      },
+      {
+        "id": "1524478",
+        "name": "Zhalagash"
+      },
+      {
+        "id": "1516984",
+        "name": "Zhalghyztobe"
+      },
+      {
+        "id": "608729",
+        "name": "Zhana-Omir"
+      },
+      {
+        "id": "607610",
+        "name": "Zhanaozen"
+      },
+      {
+        "id": "1526041",
+        "name": "Zhangaarqa"
+      },
+      {
+        "id": "609965",
+        "name": "Zhangaqala"
+      },
+      {
+        "id": "1517323",
+        "name": "Zhangaqorghan"
+      },
+      {
+        "id": "1516788",
+        "name": "Zhangatas"
+      },
+      {
+        "id": "609953",
+        "name": "Zhanibek"
+      },
+      {
+        "id": "1520253",
+        "name": "Zharkent"
+      },
+      {
+        "id": "1516678",
+        "name": "Zharyk"
+      },
+      {
+        "id": "1516634",
+        "name": "Zhelezinka"
+      },
+      {
+        "id": "607551",
+        "name": "Zhetybay"
+      },
+      {
+        "id": "1524385",
+        "name": "Zhetysay"
+      },
+      {
+        "id": "1516590",
+        "name": "Zhezkent"
+      },
+      {
+        "id": "1516589",
+        "name": "Zhezqazghan"
+      },
+      {
+        "id": "1524815",
+        "name": "Zhibek Zholy"
+      },
+      {
+        "id": "1516601",
+        "name": "Zhitikara"
+      },
+      {
+        "id": "1516527",
+        "name": "Zholymbet"
+      },
+      {
+        "id": "1516519",
+        "name": "Zhosaly"
+      },
+      {
+        "id": "607510",
+        "name": "Zhumysker"
+      },
+      {
+        "id": "609977",
+        "name": "Zhympity"
+      },
+      {
+        "id": "1520316",
+        "name": "Öskemen"
+      },
+      {
+        "id": "1537980",
+        "name": "Ülken"
+      },
+      {
+        "id": "1517610",
+        "name": "Ūst’-Talovka"
+      }
+    ],
+    "KG": [
+      {
+        "id": "1528958",
+        "name": "Ak-Bulung"
+      },
+      {
+        "id": "1528944",
+        "name": "Ak-Dzhar"
+      },
+      {
+        "id": "8181891",
+        "name": "Ak-Jol"
+      },
+      {
+        "id": "1527232",
+        "name": "Ak-Suu"
+      },
+      {
+        "id": "8334055",
+        "name": "Akbulek"
+      },
+      {
+        "id": "1528953",
+        "name": "Akbulun"
+      },
+      {
+        "id": "1528875",
+        "name": "Ala-Buka"
+      },
+      {
+        "id": "1222708",
+        "name": "Andarak"
+      },
+      {
+        "id": "1528796",
+        "name": "At-Bashi"
+      },
+      {
+        "id": "1222635",
+        "name": "Aydarken"
+      },
+      {
+        "id": "1528766",
+        "name": "Baetovo"
+      },
+      {
+        "id": "1527004",
+        "name": "Balykchy"
+      },
+      {
+        "id": "1528735",
+        "name": "Batken"
+      },
+      {
+        "id": "1528717",
+        "name": "Bazar-Korgon"
+      },
+      {
+        "id": "1528702",
+        "name": "Belovodskoye"
+      },
+      {
+        "id": "1528691",
+        "name": "Besh-Badam"
+      },
+      {
+        "id": "1528616",
+        "name": "Birbash"
+      },
+      {
+        "id": "1528675",
+        "name": "Bishkek"
+      },
+      {
+        "id": "1528666",
+        "name": "Bokombayevskoye"
+      },
+      {
+        "id": "1528642",
+        "name": "Boz-Beshik"
+      },
+      {
+        "id": "8334046",
+        "name": "Bozbulun"
+      },
+      {
+        "id": "1528566",
+        "name": "Chayek"
+      },
+      {
+        "id": "1528512",
+        "name": "Cholpon-Ata"
+      },
+      {
+        "id": "1222683",
+        "name": "Daroot-Korgon"
+      },
+      {
+        "id": "1528320",
+        "name": "Gul’cha"
+      },
+      {
+        "id": "1528283",
+        "name": "Iradan"
+      },
+      {
+        "id": "1528252",
+        "name": "Ivanovka"
+      },
+      {
+        "id": "1528241",
+        "name": "Kadzhi-Say"
+      },
+      {
+        "id": "1528234",
+        "name": "Kaindy"
+      },
+      {
+        "id": "1528193",
+        "name": "Kant"
+      },
+      {
+        "id": "1528190",
+        "name": "Kanysh-Kyya"
+      },
+      {
+        "id": "1528091",
+        "name": "Kara Suu"
+      },
+      {
+        "id": "1528182",
+        "name": "Kara-Balta"
+      },
+      {
+        "id": "8145969",
+        "name": "Kara-Kulja"
+      },
+      {
+        "id": "1528124",
+        "name": "Kara-Kul’"
+      },
+      {
+        "id": "1528167",
+        "name": "Karacha"
+      },
+      {
+        "id": "1528121",
+        "name": "Karakol"
+      },
+      {
+        "id": "1528053",
+        "name": "Karavan"
+      },
+      {
+        "id": "1222640",
+        "name": "Katran"
+      },
+      {
+        "id": "1528005",
+        "name": "Kazarman"
+      },
+      {
+        "id": "1528606",
+        "name": "Kemin"
+      },
+      {
+        "id": "1528052",
+        "name": "Kerben"
+      },
+      {
+        "id": "1527951",
+        "name": "Khalmion"
+      },
+      {
+        "id": "1527903",
+        "name": "Kochkor-Ata"
+      },
+      {
+        "id": "1527030",
+        "name": "Kojomkul"
+      },
+      {
+        "id": "1222618",
+        "name": "Korgon"
+      },
+      {
+        "id": "8377525",
+        "name": "Kulundu"
+      },
+      {
+        "id": "1527919",
+        "name": "Kyzyl-Adyr"
+      },
+      {
+        "id": "8375168",
+        "name": "Kyzyl-Bel’"
+      },
+      {
+        "id": "8376054",
+        "name": "Kyzyl-Bulak"
+      },
+      {
+        "id": "1222606",
+        "name": "Kyzyl-Eshme"
+      },
+      {
+        "id": "8375151",
+        "name": "Kyzyl-Jol"
+      },
+      {
+        "id": "1527719",
+        "name": "Kyzyl-Kyya"
+      },
+      {
+        "id": "8138116",
+        "name": "Kyzyl-Oktyabr’"
+      },
+      {
+        "id": "1527497",
+        "name": "Kyzyl-Suu"
+      },
+      {
+        "id": "1527700",
+        "name": "Kyzyl-Tuu"
+      },
+      {
+        "id": "1527690",
+        "name": "Lebedinovka"
+      },
+      {
+        "id": "1528249",
+        "name": "Manas"
+      },
+      {
+        "id": "1527689",
+        "name": "Massy"
+      },
+      {
+        "id": "1527592",
+        "name": "Naryn"
+      },
+      {
+        "id": "1528339",
+        "name": "Nookat"
+      },
+      {
+        "id": "1527566",
+        "name": "Orozbekovo"
+      },
+      {
+        "id": "1527534",
+        "name": "Osh"
+      },
+      {
+        "id": "1527496",
+        "name": "Pokrovka"
+      },
+      {
+        "id": "7648391",
+        "name": "Pulgon"
+      },
+      {
+        "id": "1222662",
+        "name": "Razzakov"
+      },
+      {
+        "id": "8375152",
+        "name": "Samarkandyk"
+      },
+      {
+        "id": "1527351",
+        "name": "Sosnovka"
+      },
+      {
+        "id": "1527347",
+        "name": "Sovetskoye"
+      },
+      {
+        "id": "1222562",
+        "name": "Suluktu"
+      },
+      {
+        "id": "1527317",
+        "name": "Suzak"
+      },
+      {
+        "id": "1527299",
+        "name": "Talas"
+      },
+      {
+        "id": "1527260",
+        "name": "Tash-Kumyr"
+      },
+      {
+        "id": "1222554",
+        "name": "Tayan"
+      },
+      {
+        "id": "1527244",
+        "name": "Tegizchil"
+      },
+      {
+        "id": "1527199",
+        "name": "Tokmok"
+      },
+      {
+        "id": "1538648",
+        "name": "Toktogul"
+      },
+      {
+        "id": "1527121",
+        "name": "Tyup"
+      },
+      {
+        "id": "1527103",
+        "name": "Uch-Korgon"
+      },
+      {
+        "id": "1527513",
+        "name": "Uzgen"
+      },
+      {
+        "id": "8334056",
+        "name": "Zyndan"
+      }
+    ],
+    "TJ": [
+      {
+        "id": "13580001",
+        "name": "20-solagii Istiḳlolijati Toçikiston"
+      },
+      {
+        "id": "1221136",
+        "name": "Abdurahmoni Jomí"
+      },
+      {
+        "id": "1514929",
+        "name": "Adrasmon"
+      },
+      {
+        "id": "1222286",
+        "name": "Amondara"
+      },
+      {
+        "id": "1475852",
+        "name": "Avzikent"
+      },
+      {
+        "id": "1222222",
+        "name": "Ayní"
+      },
+      {
+        "id": "1220747",
+        "name": "Bokhtar"
+      },
+      {
+        "id": "1221135",
+        "name": "Bokhtariyon"
+      },
+      {
+        "id": "1222009",
+        "name": "Boshchorbogh"
+      },
+      {
+        "id": "1222107",
+        "name": "Boshkengash"
+      },
+      {
+        "id": "1538311",
+        "name": "Buston"
+      },
+      {
+        "id": "1514913",
+        "name": "Bŭston"
+      },
+      {
+        "id": "1222085",
+        "name": "Bŭstonqal’a"
+      },
+      {
+        "id": "1222007",
+        "name": "Chorbogh"
+      },
+      {
+        "id": "1221997",
+        "name": "Chubek"
+      },
+      {
+        "id": "1221970",
+        "name": "Dalyoni Bolo"
+      },
+      {
+        "id": "1221965",
+        "name": "Danghara"
+      },
+      {
+        "id": "1221250",
+        "name": "Darband"
+      },
+      {
+        "id": "1221874",
+        "name": "Dushanbe"
+      },
+      {
+        "id": "1221871",
+        "name": "Dŭstí"
+      },
+      {
+        "id": "1220826",
+        "name": "Farkhor"
+      },
+      {
+        "id": "1221748",
+        "name": "Gharavŭtí"
+      },
+      {
+        "id": "1221714",
+        "name": "Hisor"
+      },
+      {
+        "id": "1220163",
+        "name": "Hulbuk"
+      },
+      {
+        "id": "1514896",
+        "name": "Isfara"
+      },
+      {
+        "id": "1221614",
+        "name": "Ishqoshim"
+      },
+      {
+        "id": "1220253",
+        "name": "Istaravshan"
+      },
+      {
+        "id": "1514829",
+        "name": "Istiqlol"
+      },
+      {
+        "id": "1221808",
+        "name": "Jilikŭl"
+      },
+      {
+        "id": "1221494",
+        "name": "Karakenja"
+      },
+      {
+        "id": "1221344",
+        "name": "Khodzha-Maston"
+      },
+      {
+        "id": "1221328",
+        "name": "Khorugh"
+      },
+      {
+        "id": "1514879",
+        "name": "Khujand"
+      },
+      {
+        "id": "1514877",
+        "name": "Kim"
+      },
+      {
+        "id": "1221297",
+        "name": "Kirov"
+      },
+      {
+        "id": "1221259",
+        "name": "Kolkhozobod"
+      },
+      {
+        "id": "1514891",
+        "name": "Konibodom"
+      },
+      {
+        "id": "1514889",
+        "name": "Konsoy"
+      },
+      {
+        "id": "1221194",
+        "name": "Kŭlob"
+      },
+      {
+        "id": "8416817",
+        "name": "Moskovskiy"
+      },
+      {
+        "id": "1220981",
+        "name": "Muchun"
+      },
+      {
+        "id": "1220962",
+        "name": "Murghob"
+      },
+      {
+        "id": "1221091",
+        "name": "Mŭ’minobod"
+      },
+      {
+        "id": "1514852",
+        "name": "Neftobod"
+      },
+      {
+        "id": "1220920",
+        "name": "Nijoní"
+      },
+      {
+        "id": "1220905",
+        "name": "Norak"
+      },
+      {
+        "id": "1514856",
+        "name": "Nov"
+      },
+      {
+        "id": "1220936",
+        "name": "Novobod"
+      },
+      {
+        "id": "1220888",
+        "name": "Obigarm"
+      },
+      {
+        "id": "1514925",
+        "name": "Oltintopkan"
+      },
+      {
+        "id": "1220853",
+        "name": "Orzu"
+      },
+      {
+        "id": "1514844",
+        "name": "Pakhtakoron"
+      },
+      {
+        "id": "1514843",
+        "name": "Palos"
+      },
+      {
+        "id": "1220750",
+        "name": "Panj"
+      },
+      {
+        "id": "1220798",
+        "name": "Panjakent"
+      },
+      {
+        "id": "1220910",
+        "name": "Panji Poyon"
+      },
+      {
+        "id": "1514839",
+        "name": "Proletar"
+      },
+      {
+        "id": "1221559",
+        "name": "Qalaikhumb"
+      },
+      {
+        "id": "1514883",
+        "name": "Qayroqqum"
+      },
+      {
+        "id": "1514870",
+        "name": "Quruqsoy"
+      },
+      {
+        "id": "1221740",
+        "name": "Rasht"
+      },
+      {
+        "id": "1220701",
+        "name": "Roghun"
+      },
+      {
+        "id": "1220685",
+        "name": "Rŭshon"
+      },
+      {
+        "id": "1220628",
+        "name": "Sarikhosor"
+      },
+      {
+        "id": "1220566",
+        "name": "Shahrinav"
+      },
+      {
+        "id": "1220571",
+        "name": "Shahriston"
+      },
+      {
+        "id": "1220576",
+        "name": "Shahritus"
+      },
+      {
+        "id": "1514921",
+        "name": "Shaydon"
+      },
+      {
+        "id": "13513025",
+        "name": "Shhriston"
+      },
+      {
+        "id": "1514831",
+        "name": "Shŭrob"
+      },
+      {
+        "id": "1220446",
+        "name": "Sovet"
+      },
+      {
+        "id": "1220401",
+        "name": "Tagob"
+      },
+      {
+        "id": "1220380",
+        "name": "Tartiki"
+      },
+      {
+        "id": "1220324",
+        "name": "Tavildara"
+      },
+      {
+        "id": "1282601",
+        "name": "Tursunzoda"
+      },
+      {
+        "id": "1220855",
+        "name": "Vahdat"
+      },
+      {
+        "id": "1220219",
+        "name": "Vakhsh"
+      },
+      {
+        "id": "1220210",
+        "name": "Vanj"
+      },
+      {
+        "id": "1220197",
+        "name": "Varzob"
+      },
+      {
+        "id": "1220164",
+        "name": "Vorukh"
+      },
+      {
+        "id": "1220112",
+        "name": "Yovon"
+      },
+      {
+        "id": "1222175",
+        "name": "Zarhalol"
+      },
+      {
+        "id": "1514814",
+        "name": "Zarxoq"
+      }
+    ],
+    "TM": [
+      {
+        "id": "162099",
+        "name": "Abadan"
+      },
+      {
+        "id": "162121",
+        "name": "Ahal"
+      },
+      {
+        "id": "162245",
+        "name": "Ajyýap"
+      },
+      {
+        "id": "12226652",
+        "name": "Akdaş"
+      },
+      {
+        "id": "601551",
+        "name": "Akdepe"
+      },
+      {
+        "id": "13713047",
+        "name": "Akgoňur"
+      },
+      {
+        "id": "1219916",
+        "name": "Akgüzer"
+      },
+      {
+        "id": "13713010",
+        "name": "Akýaýla"
+      },
+      {
+        "id": "1219915",
+        "name": "Alnyş"
+      },
+      {
+        "id": "13562212",
+        "name": "Altyn asyr"
+      },
+      {
+        "id": "162197",
+        "name": "Arapgala"
+      },
+      {
+        "id": "162192",
+        "name": "Arçman"
+      },
+      {
+        "id": "162183",
+        "name": "Ashgabat"
+      },
+      {
+        "id": "1219855",
+        "name": "Astanababa"
+      },
+      {
+        "id": "13562325",
+        "name": "Aşyr Kakabaýew"
+      },
+      {
+        "id": "162160",
+        "name": "Babaarap"
+      },
+      {
+        "id": "1219811",
+        "name": "Babadaykhan"
+      },
+      {
+        "id": "1219812",
+        "name": "Babadaýhan"
+      },
+      {
+        "id": "13580010",
+        "name": "Bagtyýarlyk"
+      },
+      {
+        "id": "161616",
+        "name": "Balkanabat"
+      },
+      {
+        "id": "8773776",
+        "name": "Balykçy"
+      },
+      {
+        "id": "1219762",
+        "name": "Bayramaly"
+      },
+      {
+        "id": "162141",
+        "name": "Belek"
+      },
+      {
+        "id": "161974",
+        "name": "Bereket"
+      },
+      {
+        "id": "13562180",
+        "name": "Bereketli zaman"
+      },
+      {
+        "id": "162163",
+        "name": "Berkarar"
+      },
+      {
+        "id": "162118",
+        "name": "Bokurdak"
+      },
+      {
+        "id": "601661",
+        "name": "Boldumsaz"
+      },
+      {
+        "id": "9642356",
+        "name": "Bowga"
+      },
+      {
+        "id": "162106",
+        "name": "Bugdaýly"
+      },
+      {
+        "id": "1219688",
+        "name": "Burdalyk"
+      },
+      {
+        "id": "162158",
+        "name": "Bäherden"
+      },
+      {
+        "id": "9642358",
+        "name": "Bükri"
+      },
+      {
+        "id": "1514801",
+        "name": "Darganata"
+      },
+      {
+        "id": "162037",
+        "name": "Daýna"
+      },
+      {
+        "id": "601734",
+        "name": "Daşoguz"
+      },
+      {
+        "id": "1219369",
+        "name": "Deňizhan"
+      },
+      {
+        "id": "1219513",
+        "name": "Dostluk"
+      },
+      {
+        "id": "1219501",
+        "name": "Duşak"
+      },
+      {
+        "id": "1219525",
+        "name": "Dänew"
+      },
+      {
+        "id": "13608018",
+        "name": "Döwletli"
+      },
+      {
+        "id": "161597",
+        "name": "Ekerem"
+      },
+      {
+        "id": "161371",
+        "name": "Esenguly"
+      },
+      {
+        "id": "161370",
+        "name": "Etrek"
+      },
+      {
+        "id": "1219431",
+        "name": "Farap"
+      },
+      {
+        "id": "442580",
+        "name": "Gamyşlyja"
+      },
+      {
+        "id": "601758",
+        "name": "Garabogaz"
+      },
+      {
+        "id": "442578",
+        "name": "Garadepe"
+      },
+      {
+        "id": "13713012",
+        "name": "Garagum"
+      },
+      {
+        "id": "12233963",
+        "name": "Garaköl"
+      },
+      {
+        "id": "1218853",
+        "name": "Garaşsyzlyk"
+      },
+      {
+        "id": "1514792",
+        "name": "Gazojak"
+      },
+      {
+        "id": "1218243",
+        "name": "Gaňňaly"
+      },
+      {
+        "id": "601460",
+        "name": "Gubadag"
+      },
+      {
+        "id": "161434",
+        "name": "Gulmaç"
+      },
+      {
+        "id": "161943",
+        "name": "Gumdag"
+      },
+      {
+        "id": "601571",
+        "name": "Guwlymaýak"
+      },
+      {
+        "id": "161931",
+        "name": "Gyzylarbat"
+      },
+      {
+        "id": "161538",
+        "name": "Gyzylbaýyr"
+      },
+      {
+        "id": "12233939",
+        "name": "Gyzylgaýa"
+      },
+      {
+        "id": "161672",
+        "name": "Gyzylymam"
+      },
+      {
+        "id": "161940",
+        "name": "Gämi"
+      },
+      {
+        "id": "161957",
+        "name": "Gäwers"
+      },
+      {
+        "id": "442582",
+        "name": "Gögerendag"
+      },
+      {
+        "id": "161950",
+        "name": "Gökdepe"
+      },
+      {
+        "id": "161963",
+        "name": "Gökdepe obasy"
+      },
+      {
+        "id": "13590046",
+        "name": "Gökçäge"
+      },
+      {
+        "id": "601475",
+        "name": "Görogly"
+      },
+      {
+        "id": "1218987",
+        "name": "Halaç"
+      },
+      {
+        "id": "162079",
+        "name": "Hazar"
+      },
+      {
+        "id": "161784",
+        "name": "Hojagala"
+      },
+      {
+        "id": "1218928",
+        "name": "Hojambaz"
+      },
+      {
+        "id": "1218943",
+        "name": "Hojeýpil"
+      },
+      {
+        "id": "161772",
+        "name": "Hurmantgökje"
+      },
+      {
+        "id": "161999",
+        "name": "Janahyr"
+      },
+      {
+        "id": "161997",
+        "name": "Jebel"
+      },
+      {
+        "id": "161901",
+        "name": "Kaka"
+      },
+      {
+        "id": "1219148",
+        "name": "Karabekaul"
+      },
+      {
+        "id": "161825",
+        "name": "Kelejar"
+      },
+      {
+        "id": "1219002",
+        "name": "Kerki"
+      },
+      {
+        "id": "1219000",
+        "name": "Kerkiçi"
+      },
+      {
+        "id": "1218856",
+        "name": "Kommunizm"
+      },
+      {
+        "id": "161701",
+        "name": "Kuruždeý"
+      },
+      {
+        "id": "161730",
+        "name": "Könegümmez"
+      },
+      {
+        "id": "161820",
+        "name": "Könekesir"
+      },
+      {
+        "id": "601608",
+        "name": "Köneürgenç"
+      },
+      {
+        "id": "1219647",
+        "name": "Köýtendag"
+      },
+      {
+        "id": "1514768",
+        "name": "Lebap"
+      },
+      {
+        "id": "13580852",
+        "name": "Lälezar"
+      },
+      {
+        "id": "1219392",
+        "name": "Magdanly"
+      },
+      {
+        "id": "161980",
+        "name": "Magtymguly"
+      },
+      {
+        "id": "1218667",
+        "name": "Mary"
+      },
+      {
+        "id": "161647",
+        "name": "Mehinli"
+      },
+      {
+        "id": "1218656",
+        "name": "Mekan"
+      },
+      {
+        "id": "1218612",
+        "name": "Murgap"
+      },
+      {
+        "id": "161611",
+        "name": "Nohur"
+      },
+      {
+        "id": "1514745",
+        "name": "Nyyazow"
+      },
+      {
+        "id": "161603",
+        "name": "Oglanly"
+      },
+      {
+        "id": "1465090",
+        "name": "Oguzhan"
+      },
+      {
+        "id": "9643374",
+        "name": "Orazow"
+      },
+      {
+        "id": "601534",
+        "name": "Oýrat"
+      },
+      {
+        "id": "8756059",
+        "name": "Parahat"
+      },
+      {
+        "id": "161583",
+        "name": "Paraw"
+      },
+      {
+        "id": "1218472",
+        "name": "Sakarçäge"
+      },
+      {
+        "id": "8707481",
+        "name": "Sakgar"
+      },
+      {
+        "id": "601532",
+        "name": "Saparmyrat Türkmenbaşy"
+      },
+      {
+        "id": "1218456",
+        "name": "Sarahs"
+      },
+      {
+        "id": "13713006",
+        "name": "Saryk"
+      },
+      {
+        "id": "1218436",
+        "name": "Saýat"
+      },
+      {
+        "id": "1219377",
+        "name": "Serhetabat"
+      },
+      {
+        "id": "1218640",
+        "name": "Serhetçi"
+      },
+      {
+        "id": "1218420",
+        "name": "Seýdi"
+      },
+      {
+        "id": "1465114",
+        "name": "Tagtabazar"
+      },
+      {
+        "id": "9643371",
+        "name": "Talhanly"
+      },
+      {
+        "id": "1218292",
+        "name": "Tallymerjen"
+      },
+      {
+        "id": "1218239",
+        "name": "Tejen"
+      },
+      {
+        "id": "161455",
+        "name": "Tutlygala"
+      },
+      {
+        "id": "13562365",
+        "name": "Täze eýýam"
+      },
+      {
+        "id": "8999943",
+        "name": "Täzedurmuş"
+      },
+      {
+        "id": "1219649",
+        "name": "Türkmenabat"
+      },
+      {
+        "id": "601594",
+        "name": "Türkmenbaşy"
+      },
+      {
+        "id": "1218195",
+        "name": "Türkmengala"
+      },
+      {
+        "id": "1218021",
+        "name": "Yolöten"
+      },
+      {
+        "id": "601432",
+        "name": "Yylanly"
+      },
+      {
+        "id": "161908",
+        "name": "Yzgant"
+      },
+      {
+        "id": "13645737",
+        "name": "Zynhary"
+      },
+      {
+        "id": "162199",
+        "name": "Änew"
+      },
+      {
+        "id": "12233993",
+        "name": "Çarwadar"
+      },
+      {
+        "id": "1219964",
+        "name": "Çaçe"
+      },
+      {
+        "id": "1219638",
+        "name": "Çaşgyn"
+      },
+      {
+        "id": "13589074",
+        "name": "Çärjew"
+      },
+      {
+        "id": "8999450",
+        "name": "Öňaldy"
+      },
+      {
+        "id": "1218110",
+        "name": "Ýagtyýol"
+      },
+      {
+        "id": "161398",
+        "name": "Ýasga"
+      },
+      {
+        "id": "161407",
+        "name": "Ýaňgala"
+      },
+      {
+        "id": "161399",
+        "name": "Ýaşlyk"
+      },
+      {
+        "id": "8769688",
+        "name": "Ýaşyldepe"
+      },
+      {
+        "id": "161376",
+        "name": "Ýuwangala"
+      },
+      {
+        "id": "442587",
+        "name": "Şahman"
+      },
+      {
+        "id": "1218401",
+        "name": "Şatlyk"
+      },
+      {
+        "id": "161529",
+        "name": "Şorgala"
+      }
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 import asyncio
+from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock
 
 from aiogram.types import CallbackQuery, Message
@@ -6,11 +7,10 @@ from aiogram.types import CallbackQuery, Message
 from app import container
 from app import repositories as repo
 from app.bot import handlers
-from app.demo_vacancies import DEMO_VACANCIES
 from app.services.ai_service import AIError
 from app.services.analysis_service import AnalysisItem, ProfileError
 from app.services.chat_service import ChatInputError, ChatResult
-from app.services.scraper import HHError
+from app.services.scraper import VacancySearchError
 
 
 ACC = {"user_key": 7, "login": "ann", "name": "Анна", "email": "a@b.co"}
@@ -81,49 +81,50 @@ class Store:
         monkeypatch.setattr(repo, "clear_resume", clear_resume)
 
 
-# ---------- поиск: демо-вакансии ----------
+# ---------- поиск: только реальные вакансии ----------
 def search_with(monkeypatch, gen):
     monkeypatch.setattr(container.analysis, "search", gen)
 
 
-def demo_titles(m):
-    return [body for body, _ in m.sent if "ДЕМО" in body]
-
-
-def test_search_shows_demo_when_hh_blocks(monkeypatch):
-    async def blocked(_uid, on_plan=None, on_stage=None):
-        raise HHError("HH API отклонил запрос (403: forbidden).")
+def test_search_reports_source_error_without_fabricating_jobs(monkeypatch):
+    async def blocked(_uid, on_plan=None, on_stage=None, *, per_source_limit=None):
+        raise VacancySearchError("Параметры поиска некорректны.")
         yield  # pragma: no cover
 
     search_with(monkeypatch, blocked)
     m = make_message()
     run(handlers.cmd_search(m, make_state(), ACC))
-    assert len(demo_titles(m)) == len(DEMO_VACANCIES)
-    assert all(kwargs["reply_markup"] for body, kwargs in m.sent if "ДЕМО" in body)
+    assert len(m.sent) == 1
+    status = "\n".join(call.args[0] for call in m.statuses[0].edit_text.await_args_list)
+    assert "реальные вакансии" in status and "Параметры поиска" in status
 
 
-def test_search_shows_demo_when_nothing_found(monkeypatch):
-    async def empty(_uid, on_plan=None, on_stage=None):
+def test_search_reports_when_no_jobs_found(monkeypatch):
+    async def empty(_uid, on_plan=None, on_stage=None, *, per_source_limit=None):
         return
         yield  # pragma: no cover
 
     search_with(monkeypatch, empty)
     m = make_message()
     run(handlers.cmd_search(m, make_state(), ACC))
-    assert len(demo_titles(m)) == len(DEMO_VACANCIES)
+    status = "\n".join(call.args[0] for call in m.statuses[0].edit_text.await_args_list)
+    assert "реальных вакансий" in status
+    assert len(m.sent) == 1
 
 
-def test_search_shows_demo_when_ai_fails_for_all(monkeypatch):
-    async def failing(_uid, on_plan=None, on_stage=None):
+def test_search_reports_when_ai_fails_for_all(monkeypatch):
+    async def failing(_uid, on_plan=None, on_stage=None, *, per_source_limit=None):
         yield AnalysisItem({"_id": 1, "title": "x"}, None, error="boom")
 
     search_with(monkeypatch, failing)
     m = make_message()
     run(handlers.cmd_search(m, make_state(), ACC))
-    assert len(demo_titles(m)) == len(DEMO_VACANCIES)
+    status = "\n".join(call.args[0] for call in m.statuses[0].edit_text.await_args_list)
+    assert "ИИ сейчас недоступен" in status
+    assert len(m.sent) == 1
 
 
-def test_search_shows_demo_on_unexpected_error(monkeypatch):
+def test_search_reports_unexpected_error_without_fabricating_jobs(monkeypatch):
     async def broken(_uid, on_plan=None, on_stage=None):
         raise RuntimeError("db down")
         yield  # pragma: no cover
@@ -131,36 +132,20 @@ def test_search_shows_demo_on_unexpected_error(monkeypatch):
     search_with(monkeypatch, broken)
     m = make_message()
     run(handlers.cmd_search(m, make_state(), ACC))
-    assert len(demo_titles(m)) == len(DEMO_VACANCIES)
+    status = "\n".join(call.args[0] for call in m.statuses[0].edit_text.await_args_list)
+    assert "реальные вакансии" in status
+    assert len(m.sent) == 1
 
 
-def test_search_without_resume_shows_warning_not_demo(monkeypatch):
-    async def no_profile(_uid, on_plan=None, on_stage=None):
+def test_search_without_resume_shows_warning(monkeypatch):
+    async def no_profile(_uid, on_plan=None, on_stage=None, *, per_source_limit=None):
         raise ProfileError("Сначала добавьте резюме")
         yield  # pragma: no cover
 
     search_with(monkeypatch, no_profile)
     m = make_message()
     run(handlers.cmd_search(m, make_state(), ACC))
-    assert demo_titles(m) == []
-
-
-def test_demo_details_callback_sends_full_description():
-    vid = next(iter(DEMO_VACANCIES))
-    cb = make_callback(f"demo:{vid}")
-    sent = []
-
-    async def answer(body, **kwargs):
-        sent.append(body)
-
-    cb.message.answer = answer
-    run(handlers.on_demo_details(cb))
-    text = "\n".join(sent)
-    assert "ДЕМО" in text and "Полное описание" in text and DEMO_VACANCIES[vid]["title"] in text
-
-    bad = make_callback("demo:nope")
-    run(handlers.on_demo_details(bad))
-    bad.answer.assert_awaited_once()
+    assert "Сначала добавьте резюме" in m.statuses[0].edit_text.await_args.args[0]
 
 
 # ---------- одно резюме ----------
@@ -223,8 +208,8 @@ def test_resume_delete_requires_confirmation(monkeypatch):
 
 
 # ---------- этапы поиска: сначала резюме ----------
-def test_search_shows_stages_and_demo_when_nothing_fits_resume(monkeypatch):
-    async def staged(_uid, on_plan=None, on_stage=None):
+def test_search_shows_stages_and_no_fake_jobs_when_nothing_fits(monkeypatch):
+    async def staged(_uid, on_plan=None, on_stage=None, *, per_source_limit=None):
         await on_stage("Читаю ваше резюме…")
         await on_stage("Подбираю подходящие под резюме…")
         await on_plan(0, 0)
@@ -238,14 +223,45 @@ def test_search_shows_stages_and_demo_when_nothing_fits_resume(monkeypatch):
     edits = [c.args[0] for c in m.statuses[0].edit_text.await_args_list]
     assert any("Читаю ваше резюме" in e for e in edits) and any("Подбираю подходящие" in e for e in edits)
     assert edits.index(next(e for e in edits if "Читаю" in e)) < edits.index(next(e for e in edits if "Подбираю" in e))
-    assert any("ни одна не подходит под ваше резюме" in e for e in edits)
-    assert len(demo_titles(m)) == len(DEMO_VACANCIES)
+    assert any("ни одна не подошла под резюме" in e for e in edits)
+    assert len(m.sent) == 1
     assert not any("Повар" in body for body, _ in m.sent)               # неподходящие вакансии не показываются
 
 
 # ---------- чат с ИИ ----------
 from app.bot import auth, keyboards as kb  # noqa: E402
 from app.bot.states import ChatStates  # noqa: E402
+
+
+def test_main_menu_includes_configured_telegram_web_app(monkeypatch):
+    monkeypatch.setattr(kb.settings, "telegram_web_app_url", "https://smartai.example/")
+    menu = kb.main_menu()
+    app_button = next(button for row in menu.keyboard for button in row if button.text == kb.BTN_WEBAPP)
+    assert app_button.web_app is None
+    inline_button = kb.web_app_kb().inline_keyboard[0][0]
+    assert inline_button.text == "🌌 Открыть SmartAI"
+    assert inline_button.web_app.url == "https://smartai.example/"
+
+    monkeypatch.setattr(kb.settings, "telegram_web_app_url", "")
+    assert all(button.text != kb.BTN_WEBAPP for row in kb.main_menu().keyboard for button in row)
+    assert kb.web_app_kb() is None
+
+
+def test_mini_app_handler_sends_inline_button_or_reports_missing_url(monkeypatch):
+    message = make_message(kb.BTN_WEBAPP)
+    state = make_state()
+
+    monkeypatch.setattr(kb.settings, "telegram_web_app_url", "https://smartai.example/")
+    run(handlers.cmd_open_mini_app(message, state))
+    assert message.sent[0][1]["reply_markup"].inline_keyboard[0][0].web_app.url == "https://smartai.example/"
+    state.clear.assert_awaited_once()
+
+    message = make_message(kb.BTN_WEBAPP)
+    monkeypatch.setattr(kb.settings, "telegram_web_app_url", "")
+    run(handlers.cmd_open_mini_app(message, make_state()))
+    assert "не настроен" in message.sent[0][0]
+    assert "reply_markup" not in message.sent[0][1]
+
 
 CARD = {"id": "abc", "title": "Python Backend", "company": "Acme", "url": "https://hh.uz/1", "skills": ["Python", "SQL"],
         "salary": "1\u00a0000–2\u00a0000 UZS", "match_score": 85, "is_demo": False}
@@ -254,8 +270,8 @@ CARD = {"id": "abc", "title": "Python Backend", "company": "Acme", "url": "https
 def fake_chat(monkeypatch, result=None, error=None):
     asked = []
 
-    async def ask(uid, text):
-        asked.append((uid, text))
+    async def ask(uid, text, *, use_openrouter=True):
+        asked.append((uid, text, use_openrouter))
         if error:
             raise error
         return result
@@ -282,21 +298,31 @@ def test_chat_requires_resume_then_opens(monkeypatch):
 def test_chat_message_sends_reply_notice_and_vacancy_cards(monkeypatch):
     asked = fake_chat(monkeypatch, ChatResult("Подойдёт Python.", [CARD, {**CARD, "id": "demo-qa", "is_demo": True, "url": "", "salary": "", "match_score": None}], notice="Не удалось сверить."))
     m = make_message("Какие вакансии с высокой зарплатой?")
-    run(handlers.chat_message(m, make_state(), ACC))
-    assert asked == [(7, "Какие вакансии с высокой зарплатой?")]
+    run(handlers.chat_message(m, ACC))
+    assert asked == [(7, "Какие вакансии с высокой зарплатой?", True)]
     bodies = [b for b, _ in m.sent]
     assert bodies[0] == "Подойдёт Python." and "Не удалось сверить" in bodies[1]
-    real, demo = m.sent[2], m.sent[3]
+    real = m.sent[2]
     assert "Python Backend" in real[0] and "1\u00a0000–2\u00a0000 UZS" in real[0] and "85%" in real[0] and "https://hh.uz/1" in real[0]
     assert real[1]["reply_markup"] is None
-    assert "ДЕМО" in demo[0] and demo[1]["reply_markup"].inline_keyboard[0][0].callback_data == "demo:demo-qa"
+    assert len(m.sent) == 3 and not any("ДЕМО" in body for body, _ in m.sent)
+
+
+def test_paid_chat_uses_openai_provider_in_bot(monkeypatch):
+    asked = fake_chat(monkeypatch, ChatResult("Ответ"))
+    account = {
+        **ACC,
+        "subscription_expires_at": datetime.now(timezone.utc) + timedelta(days=1),
+    }
+    run(handlers.chat_message(make_message("Вопрос"), account))
+    assert asked == [(7, "Вопрос", False)]
 
 
 def test_chat_off_topic_sends_only_the_refusal(monkeypatch):
     from app.services.ai_service import OFF_TOPIC_REPLY
     fake_chat(monkeypatch, ChatResult(OFF_TOPIC_REPLY, off_topic=True))
     m = make_message("Расскажи анекдот")
-    run(handlers.chat_message(m, make_state(), ACC))
+    run(handlers.chat_message(m, ACC))
     assert len(m.sent) == 1 and "только на вопросы о работе и карьере" in m.sent[0][0]
 
 
@@ -306,7 +332,7 @@ def test_chat_errors_get_short_messages(monkeypatch):
                             (AIError("лимит"), "ИИ сейчас недоступен"), (RuntimeError("boom"), "Что-то пошло не так")):
         fake_chat(monkeypatch, error=error)
         m = make_message("вопрос")
-        run(handlers.chat_message(m, make_state(), ACC))
+        run(handlers.chat_message(m, ACC))
         assert expected in m.sent[0][0] and "boom" not in m.sent[0][0] and "лимит" not in m.sent[0][0]
 
 
@@ -316,14 +342,14 @@ def test_chat_message_rate_limit(monkeypatch):
     last = None
     for _ in range(22):
         last = make_message("вопрос")
-        run(handlers.chat_message(last, make_state(), ACC))
+        run(handlers.chat_message(last, ACC))
     assert len(asked) == 20 and "Слишком много сообщений" in last.sent[0][0]
     auth._hits.clear()
 
 
 def test_chat_exit_returns_main_menu():
     m, state = make_message(kb.BTN_CHAT_EXIT), make_state()
-    run(handlers.chat_exit(m, state, ACC))
+    run(handlers.chat_exit(m, state))
     state.clear.assert_awaited_once()
     assert m.sent[0][1]["reply_markup"].keyboard[0][0].text == kb.BTN_SEARCH
     assert kb.BTN_CHAT in [b.text for row in m.sent[0][1]["reply_markup"].keyboard for b in row]

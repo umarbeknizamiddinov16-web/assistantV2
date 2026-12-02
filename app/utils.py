@@ -16,7 +16,7 @@ KNOWN_SKILLS = [
 
 
 def format_salary(salary: dict | None) -> str:
-    """Зарплата из ответа hh.ru в одну строку: «от 1 000 до 2 000 UZS». Пустая строка, если не указана."""
+    """Зарплата вакансии в одну строку: «от 1 000 до 2 000 UZS». Пустая строка, если не указана."""
     if not isinstance(salary, dict):
         return ""
     low, high = salary.get("from"), salary.get("to")

@@ -9,6 +9,16 @@ class FilterStates(StatesGroup):
     keywords = State()
     location = State()
     employment = State()
+    schedule = State()
+    experience = State()
+
+
+class PurchaseStates(StatesGroup):
+    pin = State()
+
+
+class InterviewStates(StatesGroup):
+    answer = State()
 
 
 class AuthStates(StatesGroup):

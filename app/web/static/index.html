@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SmartAI Assistent — подходит ли вам вакансия</title>
-  <meta name="description" content="Загрузите резюме, и ИИ покажет, насколько оно подходит вакансиям с hh.ru, чего не хватает, и напишет сопроводительное письмо.">
+  <meta name="description" content="Загрузите резюме, и ИИ покажет, насколько оно подходит вакансиям из подключённых источников, чего не хватает, и напишет сопроводительное письмо.">
   <meta name="theme-color" content="#2547D0">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232547D0'/%3E%3Cpath d='M16 6a10 10 0 1 0 10 10' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='8' r='3' fill='%23F0A22E'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=6">
+  <link rel="stylesheet" href="/style.css?v=40">
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 </head>
 <body data-view="loading">
   <a class="skip" href="#work">К основному содержимому</a>
@@ -24,19 +25,36 @@
       <div class="top__right">
         <div class="user" id="user-box" hidden>
           <span class="user__name" id="user-name"></span>
+          <label class="sr" for="language-header">Язык интерфейса</label>
+          <select class="language-select language-select--header" id="language-header" aria-label="Язык интерфейса">
+            <option value="ru">RU</option>
+            <option value="uz">UZ</option>
+            <option value="kk">KK</option>
+            <option value="ky">KY</option>
+            <option value="tg">TG</option>
+            <option value="tk">TK</option>
+          </select>
+          <button class="btn btn--ghost btn--sm theme-toggle" id="theme-toggle" type="button" aria-label="Включить тёмную тему">
+            <span class="theme-toggle__icon" id="theme-toggle-icon" aria-hidden="true">☾</span>
+            <span id="theme-toggle-label">Тёмная тема</span>
+          </button>
+          <button class="btn btn--ghost btn--sm" id="chat-history-nav" type="button">История ИИ</button>
+          <button class="btn btn--ghost btn--sm" id="admin-nav" type="button" hidden>Админ-панель</button>
+          <button class="btn btn--ghost btn--sm" id="plans-nav-open" type="button">Тарифы</button>
           <button class="btn btn--ghost btn--sm" id="logout" type="button">Выйти</button>
         </div>
         <a class="btn btn--ghost tg" href="https://t.me/SmartAI_Assistent_bot" target="_blank" rel="noopener">Открыть в Telegram</a>
       </div>
     </div>
   </header>
+  <div class="site-announcement" id="site-announcement" role="status" hidden></div>
 
   <main>
     <section class="hero" id="view-auth">
       <div class="wrap hero__in">
         <div class="hero__text">
           <h1>Узнайте, подходит ли вам вакансия, ещё до отклика</h1>
-          <p class="lead">Создайте аккаунт, загрузите резюме и укажите должности. Мы найдём свежие вакансии на hh.ru, оценим совпадение, покажем, каких навыков не хватает, и напишем сопроводительное письмо под каждую.</p>
+          <p class="lead">Создайте аккаунт, загрузите резюме и укажите должности. Мы найдём свежие вакансии в подключённых источниках, оценим совпадение, покажем, каких навыков не хватает, и напишем сопроводительное письмо под каждую.</p>
         </div>
 
         <section class="authcard" id="auth-card" aria-labelledby="h-auth">
@@ -47,6 +65,17 @@
           </div>
           <p class="muted authcard__note">Один аккаунт для сайта и Telegram-бота: резюме и фильтры общие. Если аккаунт уже создан в боте, войдите с тем же логином, паролем и email.</p>
           <form id="auth-form" novalidate>
+            <div class="field" id="language-field">
+              <label for="language-register">Язык интерфейса</label>
+              <select class="language-select" id="language-register">
+                <option value="ru">Русский</option>
+                <option value="uz">O‘zbekcha</option>
+                <option value="kk">Қазақша</option>
+                <option value="ky">Кыргызча</option>
+                <option value="tg">Тоҷикӣ</option>
+                <option value="tk">Türkmençe</option>
+              </select>
+            </div>
             <div class="field">
               <label for="a-login">Логин</label>
               <input id="a-login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254">
@@ -69,7 +98,85 @@
             <p class="msg" id="auth-msg" role="alert" hidden></p>
             <button class="btn btn--primary btn--lg" id="auth-submit" type="submit">Создать аккаунт</button>
           </form>
+          <button class="btn btn--ghost" id="forgot-account" type="button" hidden>Забыли логин или пароль?</button>
+          <section class="auth-recovery" id="account-recovery" hidden aria-labelledby="recovery-title">
+            <h2 id="recovery-title">Восстановление аккаунта</h2>
+            <p class="muted">Получите код на email аккаунта, затем задайте новый логин и пароль.</p>
+            <form id="recovery-request-form">
+              <div class="field">
+                <label for="recovery-email">Email аккаунта</label>
+                <input id="recovery-email" type="email" autocomplete="email" maxlength="254" required>
+              </div>
+              <button class="btn btn--primary" id="recovery-request-submit" type="submit">Отправить код</button>
+            </form>
+            <form id="recovery-complete-form" hidden>
+              <div class="field">
+                <label for="recovery-code">Код из письма</label>
+                <input id="recovery-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required>
+              </div>
+              <div class="field">
+                <label for="recovery-login">Новый логин</label>
+                <input id="recovery-login" type="text" autocomplete="username" maxlength="32" required>
+              </div>
+              <div class="field">
+                <label for="recovery-password">Новый пароль</label>
+                <input id="recovery-password" type="password" autocomplete="new-password" minlength="12" maxlength="200" required>
+              </div>
+              <div class="field">
+                <label for="recovery-confirmation">Повторите пароль</label>
+                <input id="recovery-confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="200" required>
+              </div>
+              <button class="btn btn--primary" id="recovery-complete-submit" type="submit">Обновить логин и пароль</button>
+            </form>
+            <p class="msg" id="recovery-msg" role="status" hidden></p>
+          </section>
         </section>
+      </div>
+    </section>
+
+    <section class="premium-hub" id="premium-hub" hidden aria-labelledby="premium-hub-title">
+      <div class="premium-hub__top">
+        <div class="premium-hub__intro">
+          <span class="premium-hub__eyebrow"><span aria-hidden="true">✦</span> SMARTAI PREMIUM</span>
+          <h2 id="premium-hub-title">Ваш карьерный кабинет</h2>
+          <p>Все инструменты для уверенного следующего шага — в одном месте.</p>
+        </div>
+        <div class="premium-hub__membership">
+          <span class="premium-hub__status"><span aria-hidden="true">✓</span> ДОСТУП АКТИВЕН</span>
+          <strong id="premium-plan">Тариф</strong>
+          <span id="premium-expiry"></span>
+          <div class="premium-countdown" id="premium-countdown" hidden aria-label="Обратный отсчёт до окончания тарифа">
+            <span class="premium-countdown__label">ОСТАЛОСЬ ДО ОКОНЧАНИЯ</span>
+            <div class="premium-countdown__parts" aria-live="off">
+              <span><strong id="premium-days">00</strong><small>дн.</small></span>
+              <span><strong id="premium-hours">00</strong><small>час.</small></span>
+              <span><strong id="premium-minutes">00</strong><small>мин.</small></span>
+              <span><strong id="premium-seconds">00</strong><small>сек.</small></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="premium-hub__actions" role="group" aria-label="Карьерные инструменты">
+        <button class="premium-action premium-action--search" type="button" data-premium-action="search">
+          <span class="premium-action__icon" aria-hidden="true">⌕</span>
+          <span class="premium-action__copy"><strong>Найти вакансии</strong><small>Подбор и анализ по вашему резюме</small></span>
+          <span class="premium-action__arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="premium-action" type="button" data-premium-action="audit">
+          <span class="premium-action__icon" aria-hidden="true">✎</span>
+          <span class="premium-action__copy"><strong>Аудит резюме</strong><small>Сильные стороны и план роста</small></span>
+          <span class="premium-action__arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="premium-action" type="button" data-premium-action="interview">
+          <span class="premium-action__icon" aria-hidden="true">◎</span>
+          <span class="premium-action__copy"><strong>Тренировка интервью</strong><small>Практика и разбор ответов с ИИ</small></span>
+          <span class="premium-action__arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="premium-action" type="button" data-premium-action="chat">
+          <span class="premium-action__icon" aria-hidden="true">✦</span>
+          <span class="premium-action__copy"><strong>Чат с ИИ</strong><small>Советы по поиску и карьере</small></span>
+          <span class="premium-action__arrow" aria-hidden="true">→</span>
+        </button>
       </div>
     </section>
 
@@ -142,7 +249,7 @@
             <h2 id="h-filters">Что ищем</h2>
             <span class="status" id="filters-status" hidden>Сохранено</span>
           </div>
-          <p class="intro">По этим данным мы подберём вакансии на hh.ru. Всё можно будет изменить позже.</p>
+          <p class="intro">По этим данным мы подберём вакансии в подключённых источниках. Всё можно будет изменить позже.</p>
 
           <form id="filters-form" novalidate>
             <div class="field">
@@ -155,14 +262,24 @@
 
             <fieldset class="field">
               <legend>Где</legend>
-              <div class="seg" id="loc-seg"></div>
-              <input id="loc-custom" type="text" placeholder="Название города" maxlength="100" hidden aria-label="Свой город">
+              <label for="country-select">Страна</label>
+              <select class="language-select" id="country-select"></select>
+              <label for="city-select">Город</label>
+              <select class="language-select" id="city-select" disabled></select>
+              <span class="hint" id="city-status" role="status" aria-live="polite"></span>
             </fieldset>
 
             <fieldset class="field">
               <legend>Тип занятости</legend>
               <div class="seg" id="emp-seg"></div>
             </fieldset>
+
+            <fieldset class="field">
+              <legend>График и формат</legend>
+              <div class="seg" id="schedule-seg"></div>
+            </fieldset>
+
+            <label class="filter-check"><input id="no-experience" type="checkbox"> Только вакансии без опыта</label>
 
             <p class="msg" id="filters-msg" role="alert" hidden></p>
             <div class="step-actions">
@@ -176,14 +293,18 @@
       <!-- Результаты -->
       <section class="results" aria-labelledby="h-results">
         <div class="results__bar">
-          <div>
-            <h2 id="h-results">Подходящие вакансии</h2>
-            <p class="muted" id="search-status" aria-live="polite">Добавьте резюме и должности, затем запустите поиск.</p>
-          </div>
+          <h2 id="h-results">Подходящие вакансии</h2>
           <div class="results__actions">
+            <button class="btn btn--ghost btn--lg" id="plans-open-home" type="button">Тарифы</button>
+            <button class="btn btn--ghost btn--lg" id="career-open" type="button">Аудит резюме</button>
+            <button class="btn btn--ghost btn--lg" id="interview-open" type="button">Начать интервью</button>
             <button class="btn btn--ghost btn--lg" id="chat-open" type="button">💬 Чат с ИИ</button>
             <button class="btn btn--primary btn--lg" id="search-btn" type="button" disabled>Найти вакансии</button>
           </div>
+        </div>
+        <div class="results__feedback" id="search-feedback">
+          <p class="search-status" id="search-status" role="status" aria-live="polite">Добавьте резюме и должности, затем запустите поиск.</p>
+          <p class="usage-summary" id="usage-summary" role="status" aria-live="polite" hidden></p>
         </div>
         <div class="progress" id="progress" hidden><span></span></div>
         <div class="grid" id="cards"></div>
@@ -192,22 +313,400 @@
           <p>Здесь появятся карточки с оценкой совпадения.</p>
         </div>
       </section>
+
+    </section>
+
+    <section class="plans-page wrap" id="plans-page" hidden aria-labelledby="plans-title">
+      <button class="btn btn--ghost plans-back" id="plans-back" type="button">← Назад к вакансиям</button>
+      <div class="plans-heading">
+        <span class="plans-eyebrow">SMARTAI • ТАРИФЫ</span>
+        <h1 id="plans-title">Поддержка на каждом этапе поиска</h1>
+        <p>Бесплатно доступны реальные вакансии, оценка совпадения и базовое сопроводительное письмо. Тариф добавляет глубокий аудит вакансии и резюме, план развития и расширенную тренировку интервью.</p>
+      </div>
+      <div class="plans-account">
+        <span class="plans-account__icon" aria-hidden="true">✉</span>
+        <div>
+          <strong>Аккаунт для тарифа</strong>
+          <span id="plans-email">Загружаем…</span>
+        </div>
+        <p id="plan-status" aria-live="polite">Бесплатный режим: реальные вакансии, чат с ИИ через OpenRouter и один пробный вопрос интервью. Для чата добавьте резюме.</p>
+        <div class="usage-summary usage-summary--plans" id="usage-summary-plans" aria-live="polite" hidden></div>
+      </div>
+      <div class="plans-grid" role="list" aria-label="Тарифы SmartAI">
+        <article class="plan-card plan-card--featured" role="listitem" data-plan-card="sprint">
+          <span class="plan-card__badge">Быстрый старт</span>
+          <h2>Sprint</h2>
+          <p class="plan-card__price">$4 <span>≈ 50 000 сум</span></p>
+          <p class="plan-card__term">15 дней</p>
+          <button class="btn btn--primary" type="button" data-plan-buy="sprint">Купить тариф</button>
+          <details class="plan-card__details">
+            <summary>Подробнее о тарифе</summary>
+            <p class="plan-card__description">Для активных откликов и подготовки к ближайшим собеседованиям.</p>
+            <ul>
+              <li>Глубокий аудит резюме</li>
+              <li>Аудит навыков и план развития</li>
+              <li>Тренировка интервью с ИИ</li>
+              <li>Премиальное оформление тёмной темы</li>
+            </ul>
+          </details>
+        </article>
+        <article class="plan-card" role="listitem" data-plan-card="full_search">
+          <span class="plan-card__badge plan-card__badge--quiet">Основательный поиск</span>
+          <h2>Полный поиск</h2>
+          <p class="plan-card__price">$6.50–$7 <span>≈ 80 000–85 000 сум</span></p>
+          <p class="plan-card__term">30 дней</p>
+          <button class="btn btn--primary" type="button" data-plan-buy="full_search">Купить тариф</button>
+          <details class="plan-card__details">
+            <summary>Подробнее о тарифе</summary>
+            <p class="plan-card__description">Расширенный период, чтобы искать работу последовательно и без спешки.</p>
+            <ul>
+              <li>Глубокий аудит вакансий и резюме</li>
+              <li>План развития и тренировка интервью</li>
+              <li>Карьерные инструменты на полный месяц</li>
+              <li>Премиальное оформление тёмной темы</li>
+            </ul>
+          </details>
+        </article>
+        <article class="plan-card" role="listitem" data-plan-card="career_growth">
+          <span class="plan-card__badge plan-card__badge--quiet">После выхода на работу</span>
+          <h2>Карьерный рост</h2>
+          <p class="plan-card__price">$2–3 <span>в месяц</span></p>
+          <p class="plan-card__term">30 дней</p>
+          <button class="btn btn--primary" type="button" data-plan-buy="career_growth">Купить тариф</button>
+          <details class="plan-card__details">
+            <summary>Подробнее о тарифе</summary>
+            <p class="plan-card__description">Для планирования развития после выхода на работу.</p>
+            <ul>
+              <li>Аудит навыков и план развития</li>
+              <li>Подготовка к собеседованиям</li>
+              <li>Карьерные инструменты на месяц</li>
+              <li>Премиальное оформление тёмной темы</li>
+            </ul>
+          </details>
+        </article>
+      </div>
+      <aside class="plans-referral">
+        <span aria-hidden="true">✦</span>
+        <div>
+          <h2>После оффера — поделитесь возможностью</h2>
+          <p>В планах — реферальная скидка другу после получения оффера. Размер скидки и подтверждение оффера будут уточнены перед запуском реальной оплаты.</p>
+        </div>
+      </aside>
+      <p class="plans-disclaimer">Это MVP-демо: письма и реальные платежи не используются. Любые шесть цифр подтверждают выбранный тариф.</p>
+    </section>
+
+    <section class="admin-page" id="admin-page" hidden aria-labelledby="admin-title">
+      <div class="admin-shell">
+        <aside class="admin-sidebar" aria-label="Навигация администратора">
+          <div class="admin-sidebar__brand">
+            <span class="admin-sidebar__mark" aria-hidden="true">S</span>
+            <span><strong>SMARTAI</strong><small>CONTROL ROOM</small></span>
+          </div>
+          <div class="admin-sidebar__role"><span></span> Защищённый режим</div>
+          <nav class="admin-nav" aria-label="Разделы панели">
+            <a class="admin-nav__link is-active" href="#admin-overview" data-admin-nav>
+              <span aria-hidden="true">▦</span> Обзор
+            </a>
+            <a class="admin-nav__link" href="#admin-safety-panel" data-admin-nav>
+              <span aria-hidden="true">⚑</span> Сигналы безопасности
+              <span class="admin-nav__count" id="admin-safety-count" hidden></span>
+            </a>
+            <a class="admin-nav__link" href="#admin-luna-panel" data-admin-nav>
+              <span aria-hidden="true">✦</span> Luna
+            </a>
+            <a class="admin-nav__link" href="#admin-users-panel" data-admin-nav>
+              <span aria-hidden="true">◎</span> Пользователи
+            </a>
+            <a class="admin-nav__link" href="#admin-health-panel" data-admin-nav>
+              <span aria-hidden="true">⌁</span> Сервисы
+            </a>
+            <a class="admin-nav__link" href="#admin-audit-panel" data-admin-nav>
+              <span aria-hidden="true">≋</span> Журнал действий
+            </a>
+            <a class="admin-nav__link" href="#admin-settings-panel" data-admin-nav>
+              <span aria-hidden="true">⚙</span> Настройки сайта
+            </a>
+          </nav>
+          <div class="admin-sidebar__foot">
+            <span class="admin-sidebar__foot-icon" aria-hidden="true">✓</span>
+            <span><strong>Доступ администратора</strong><small>Действия записываются в аудит</small></span>
+          </div>
+        </aside>
+
+        <div class="admin-main">
+          <header class="admin-page__head">
+            <div>
+              <span class="admin-eyebrow">SMARTAI / ADMINISTRATION</span>
+              <h1 id="admin-title">Центр управления</h1>
+              <p>Пользователи, сервисы и системные действия — в одном месте.</p>
+            </div>
+            <div class="admin-page__tools">
+              <span class="admin-live"><span></span> Панель активна</span>
+              <button class="admin-refresh" id="admin-refresh" type="button"><span aria-hidden="true">↻</span> Обновить данные</button>
+              <button class="admin-exit" id="admin-back" type="button">← К сайту</button>
+            </div>
+          </header>
+
+          <section class="admin-section" id="admin-overview" aria-labelledby="admin-overview-title">
+            <div class="admin-section__head">
+              <div><span class="admin-section__eyebrow">СЕЙЧАС</span><h2 id="admin-overview-title">Обзор системы</h2></div>
+              <p>Основные показатели вашего проекта</p>
+            </div>
+            <div class="admin-metrics" id="admin-metrics" aria-live="polite"></div>
+          </section>
+
+          <section class="admin-section" id="admin-safety-panel" aria-labelledby="admin-safety-title">
+            <div class="admin-section__head">
+              <div><span class="admin-section__eyebrow">МОНИТОРИНГ ЧАТА</span><h2 id="admin-safety-title">Сигналы безопасности</h2></div>
+              <button class="admin-page-button" id="admin-safety-refresh" type="button">Обновить</button>
+            </div>
+            <p class="admin-safety__notice">Сигнал — автоматическая оценка возможного риска, а не доказательство незаконности. Текст сообщений здесь не хранится.</p>
+            <div class="admin-card admin-card--inset">
+              <div class="admin-safety" id="admin-safety-alerts" aria-live="polite">
+                <p class="muted">Загрузка сигналов…</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="admin-section" id="admin-luna-panel" aria-labelledby="admin-luna-title">
+            <div class="admin-section__head">
+              <div><span class="admin-section__eyebrow">ЛИЧНЫЙ ПОМОЩНИК</span><h2 id="admin-luna-title">Luna · GPT-6 Luna</h2></div>
+              <p>Помогает управлять сайтом и аккаунтами</p>
+            </div>
+            <div class="admin-card admin-luna">
+              <p class="admin-luna__notice">
+                Luna может менять настройки сайта, блокировать аккаунты, управлять тарифами и удалять резюме.
+                Любое изменение сначала появится здесь как предложение и выполнится только после вашего подтверждения.
+                Запросы обрабатываются OpenAI; не отправляйте пароли, API-ключи и другую конфиденциальную информацию.
+                Произвольные команды компьютера Luna не выполняет.
+              </p>
+              <div class="admin-luna__messages" id="admin-luna-messages" role="log" aria-live="polite">
+                <p class="admin-luna__welcome">Привет! Я Luna. Могу помочь с настройками сайта и действиями над аккаунтами. Для выполнения изменений попрошу подтверждение.</p>
+              </div>
+              <p class="msg" id="admin-luna-msg" role="alert" hidden></p>
+              <form class="admin-luna__form" id="admin-luna-form">
+                <label class="sr" for="admin-luna-input">Сообщение для Luna</label>
+                <textarea id="admin-luna-input" maxlength="2000" rows="2" placeholder="Например: приостанови регистрацию и покажи объявление о работах" required></textarea>
+                <button class="btn btn--primary" id="admin-luna-send" type="submit">Отправить</button>
+              </form>
+            </div>
+          </section>
+
+          <section class="admin-section" id="admin-users-panel" aria-labelledby="admin-users-title">
+            <div class="admin-section__head">
+              <div><span class="admin-section__eyebrow">АККАУНТЫ</span><h2 id="admin-users-title">Пользователи</h2></div>
+              <p>Поиск, фильтрация и управление доступом</p>
+            </div>
+            <div class="admin-card">
+              <div class="admin-card__head">
+                <form class="admin-search" id="admin-search-form">
+                  <label class="sr" for="admin-query">Поиск по имени, логину или email</label>
+                  <span class="admin-search__icon" aria-hidden="true">⌕</span>
+                  <input id="admin-query" type="search" maxlength="120" placeholder="Имя, логин или email">
+                  <label class="sr" for="admin-status">Фильтр пользователей</label>
+                  <select id="admin-status" aria-label="Фильтр пользователей">
+                    <option value="all">Все</option>
+                    <option value="free">Без тарифа</option>
+                    <option value="subscribed">С тарифом</option>
+                    <option value="blocked">Чёрный список</option>
+                  </select>
+                  <label class="sr" for="admin-plan-filter">Фильтр по тарифу</label>
+                  <select id="admin-plan-filter" aria-label="Фильтр по тарифу">
+                    <option value="all">Любой тариф</option>
+                    <option value="free">Free</option>
+                    <option value="sprint">Sprint</option>
+                    <option value="full_search">Full Search</option>
+                    <option value="career_growth">Career Growth</option>
+                  </select>
+                  <label class="sr" for="admin-sort">Сортировка пользователей</label>
+                  <select id="admin-sort" aria-label="Сортировка пользователей">
+                    <option value="created_at">По дате регистрации</option>
+                    <option value="name">По имени</option>
+                    <option value="login">По логину</option>
+                    <option value="email">По email</option>
+                  </select>
+                  <button class="admin-page-button" id="admin-sort-order" type="button" aria-label="Порядок: по убыванию">↓ По убыванию</button>
+                  <button class="btn btn--primary" type="submit">Найти</button>
+                </form>
+              </div>
+              <p class="msg" id="admin-msg" role="alert" hidden></p>
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead><tr>
+                    <th scope="col">УЧЁТНАЯ ЗАПИСЬ</th>
+                    <th scope="col">ТАРИФ</th>
+                    <th scope="col">РЕЗЮМЕ</th>
+                    <th scope="col">TELEGRAM</th>
+                    <th scope="col">СОЗДАН</th>
+                    <th scope="col">СТАТУС</th>
+                  </tr></thead>
+                  <tbody id="admin-users" aria-live="polite"></tbody>
+                </table>
+              </div>
+              <div class="admin-table__foot">
+                <button class="admin-page-button" id="admin-prev" type="button" disabled>← Назад</button>
+                <span id="admin-page-label">Страница 1</span>
+                <button class="admin-page-button" id="admin-next" type="button" disabled>Далее →</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="admin-section" id="admin-user-panel" aria-labelledby="admin-details-title">
+            <div class="admin-section__head">
+              <div><span class="admin-section__eyebrow">ПРОФИЛЬ И ДЕЙСТВИЯ</span><h2 id="admin-details-title">Карточка пользователя</h2></div>
+              <div class="admin-user-panel__tools">
+                <p id="admin-user-hint">Выберите пользователя в списке выше</p>
+                <button class="admin-page-button" id="admin-user-close" type="button" hidden>Закрыть профиль</button>
+              </div>
+            </div>
+            <div class="admin-card">
+              <div id="admin-user-detail"><p class="admin-empty">Выберите пользователя, чтобы открыть профиль и действия.</p></div>
+            </div>
+          </section>
+
+          <section class="admin-section" id="admin-health-panel" aria-labelledby="admin-health-title">
+            <div class="admin-section__head">
+              <div><span class="admin-section__eyebrow">ИНФРАСТРУКТУРА</span><h2 id="admin-health-title">Сервисы и подключения</h2></div>
+              <button class="admin-page-button" id="admin-health-refresh" type="button">Проверить сейчас ↗</button>
+            </div>
+            <div class="admin-card admin-card--inset">
+              <div class="admin-health" id="admin-health" aria-live="polite">
+                <p class="muted">Загрузка состояния…</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="admin-section" id="admin-audit-panel" aria-labelledby="admin-audit-title">
+            <div class="admin-section__head">
+              <div><span class="admin-section__eyebrow">ПРОЗРАЧНОСТЬ</span><h2 id="admin-audit-title">Журнал действий</h2></div>
+              <div class="admin-audit__tools">
+                <label class="sr" for="admin-audit-query">Поиск по журналу</label>
+                <input id="admin-audit-query" type="search" maxlength="120" placeholder="Email администратора или ID аккаунта">
+                <label class="sr" for="admin-audit-action">Тип действия</label>
+                <select id="admin-audit-action">
+                  <option value="all">Все действия</option>
+                  <option value="block">Блокировка</option>
+                  <option value="unblock">Разблокировка</option>
+                  <option value="subscription">Изменение тарифа</option>
+                  <option value="profile_update">Изменение профиля</option>
+                  <option value="password_reset">Смена пароля</option>
+                  <option value="reset_usage">Сброс лимитов</option>
+                  <option value="resume_remove">Удаление резюме</option>
+                  <option value="site_settings">Настройки сайта</option>
+                  <option value="luna_proposal">Предложение Luna</option>
+                  <option value="delete_account">Удаление аккаунта</option>
+                </select>
+                <label class="sr" for="admin-audit-status">Результат действия</label>
+                <select id="admin-audit-status">
+                  <option value="all">Все результаты</option>
+                  <option value="completed">Успешные</option>
+                  <option value="failed">С ошибкой</option>
+                  <option value="started">В процессе</option>
+                </select>
+                <button class="admin-page-button" id="admin-audit-refresh" type="button">Обновить</button>
+              </div>
+            </div>
+            <div class="admin-card admin-card--inset">
+              <div class="admin-audit" id="admin-audit" aria-live="polite"></div>
+              <div class="admin-pagination">
+                <button class="admin-page-button" id="admin-audit-prev" type="button" disabled>← Назад</button>
+                <span id="admin-audit-page-label">Страница 1</span>
+                <button class="admin-page-button" id="admin-audit-next" type="button" disabled>Далее →</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="admin-section" id="admin-settings-panel" aria-labelledby="admin-settings-title">
+            <div class="admin-section__head">
+              <div><span class="admin-section__eyebrow">УПРАВЛЕНИЕ САЙТОМ</span><h2 id="admin-settings-title">Настройки сайта</h2></div>
+              <p>Общие настройки сохраняются на сервере и применяются для всех посетителей</p>
+            </div>
+            <form class="admin-card admin-site-settings" id="admin-site-settings-form">
+              <label class="admin-setting">
+                <span><strong>Регистрация новых аккаунтов</strong><small>Если отключить, вход действующих пользователей останется доступен</small></span>
+                <input id="admin-registration-enabled" type="checkbox" checked>
+              </label>
+              <label class="admin-site-notice" for="admin-announcement">
+                <span><strong>Объявление для посетителей</strong><small>Отображается в верхней части сайта; до 280 символов</small></span>
+                <textarea id="admin-announcement" maxlength="280" rows="3" placeholder="Например: плановые работы в воскресенье с 02:00 до 03:00"></textarea>
+              </label>
+              <div class="admin-site-settings__actions">
+                <span id="admin-site-settings-status" class="muted" aria-live="polite"></span>
+                <button class="btn btn--primary" type="submit">Сохранить настройки сайта</button>
+              </div>
+            </form>
+
+            <div class="admin-section__head admin-settings__head">
+              <div><span class="admin-section__eyebrow">ЭТОТ БРАУЗЕР</span><h3>Настройки интерфейса панели</h3></div>
+              <p>Сохраняются только в этом браузере</p>
+            </div>
+            <div class="admin-card admin-settings">
+              <label class="admin-setting">
+                <span><strong>Пользователей на странице</strong><small>Количество строк в списке</small></span>
+                <select id="admin-page-size">
+                  <option value="10">10</option><option value="25">25</option><option value="50">50</option>
+                </select>
+              </label>
+              <label class="admin-setting">
+                <span><strong>Плотность списка</strong><small>Выберите удобный размер карточек</small></span>
+                <select id="admin-density">
+                  <option value="comfortable">Обычная</option><option value="compact">Компактная</option>
+                </select>
+              </label>
+              <label class="admin-setting">
+                <span><strong>Автообновление</strong><small>Период обновления показателей и журналов</small></span>
+                <select id="admin-auto-refresh">
+                  <option value="0">Выключено</option><option value="30">Каждые 30 секунд</option><option value="60">Каждую минуту</option>
+                </select>
+              </label>
+            </div>
+          </section>
+        </div>
+      </div>
     </section>
 
     <section class="vacancy-page wrap" id="vacancy-page" hidden aria-labelledby="vacancy-title">
       <a class="btn btn--ghost vacancy-back" id="vacancy-back" href="/">← К списку вакансий</a>
       <article class="vacancy-detail" id="vacancy-detail">
-        <p class="muted">Загружаем описание с hh.ru…</p>
+        <p class="muted">Загружаем описание вакансии…</p>
       </article>
     </section>
   </main>
 
   <footer class="foot">
     <div class="wrap">
-      <span>Вакансии предоставляет hh.ru. Оценка ИИ носит справочный характер.</span>
-      <a href="https://t.me/SmartAI_Assistent_bot" target="_blank" rel="noopener">Тот же помощник в Telegram</a>
+      <span>Вакансии поступают из подключённых источников. Оценка ИИ носит справочный характер.</span>
+      <a href="https://t.me/+xaQ87a45XEMxOWRi" target="_blank" rel="noopener">Наш Telegram-канал</a>
     </div>
   </footer>
+
+  <dialog class="modal modal--sm purchase-dialog" id="purchase-dialog" aria-labelledby="purchase-title">
+    <div id="purchase-content">
+      <div class="modal__head">
+        <div>
+          <span class="plans-eyebrow">ПОКУПКА ТАРИФА</span>
+          <h2 id="purchase-title">Подтвердите PIN</h2>
+        </div>
+        <button class="btn btn--ghost btn--sm" id="purchase-close" type="button">Закрыть</button>
+      </div>
+      <p class="plans-selected" id="purchase-selected"></p>
+      <p class="purchase-dialog__hint" id="purchase-hint">Введите любые 6 цифр. Письмо не отправляется.</p>
+      <form id="purchase-form" hidden>
+        <label class="field" for="purchase-pin">Шестизначный PIN
+          <input id="purchase-pin" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+        </label>
+        <button class="btn btn--primary" type="submit">Подтвердить PIN</button>
+      </form>
+      <p class="msg" id="purchase-msg" role="status" aria-live="polite" hidden></p>
+    </div>
+    <div class="purchase-success" id="purchase-success" hidden aria-live="polite">
+      <span class="purchase-success__icon" aria-hidden="true">✓</span>
+      <span class="plans-eyebrow">ГОТОВО</span>
+      <h2>Поздравляем с покупкой тарифа!</h2>
+      <p id="purchase-success-message"></p>
+      <button class="btn btn--primary" id="purchase-success-close" type="button">Продолжить</button>
+    </div>
+  </dialog>
 
   <dialog class="modal" id="resume-dialog" aria-labelledby="resume-dialog-title">
     <div class="modal__head">
@@ -219,21 +718,104 @@
   </dialog>
 
   <dialog class="modal modal--chat" id="chat-dialog" aria-labelledby="chat-title">
+    <div class="chat-shell" id="chat-shell">
+      <aside class="chat-sidebar" aria-label="История чатов">
+        <div class="chat-sidebar__top">
+          <div class="chat-sidebar__brand">
+            <strong>SmartAI</strong>
+            <button class="chat-sidebar__back" id="chat-sidebar-back" type="button" aria-label="Вернуться к чату">←</button>
+          </div>
+          <button class="chat-new" id="chat-new" type="button">＋ Новый чат</button>
+        </div>
+        <div class="chat-sidebar__filters" role="group" aria-label="Тип чатов">
+          <button type="button" data-session-filter="all" aria-pressed="true">Все</button>
+          <button type="button" data-session-filter="text" aria-pressed="false">Письменные</button>
+          <button type="button" data-session-filter="voice" aria-pressed="false">Голосовые</button>
+        </div>
+        <nav class="chat-sessions" id="chat-sessions" aria-label="Сохранённые чаты"></nav>
+        <p class="chat-sidebar__foot">История сохраняется в вашем аккаунте. Аудио не записывается.</p>
+      </aside>
+      <section class="chat-main" aria-label="Чат с ИИ">
+        <header class="chat-main__head">
+          <button class="chat-sidebar-toggle" id="chat-sidebar-toggle" type="button" aria-label="Показать историю чатов" aria-controls="chat-sessions" aria-expanded="false">☰</button>
+          <div class="chat-main__heading">
+            <h2 id="chat-title">Чат с ИИ</h2>
+            <p id="chat-active-title">Новый чат</p>
+          </div>
+          <div class="chat__tools">
+            <button class="btn btn--ghost btn--sm" id="chat-voice-toggle" type="button">🎙 Голосовой чат</button>
+            <button class="btn btn--ghost btn--sm" id="chat-delete" type="button">Удалить чат</button>
+            <button class="btn btn--ghost btn--sm" id="chat-close" type="button">Закрыть</button>
+          </div>
+        </header>
+        <p class="muted chat__note" id="chat-note">Бесплатный текстовый чат работает через OpenRouter, с подпиской — через OpenAI. Голосовой режим использует OpenAI Live; на каждый сеанс резервируется до 5 минут.</p>
+        <p class="muted chat__safety-note">Текст сообщения, включая расшифровку голосового чата, отправляется OpenAI на автоматическую проверку. Сигнал в админ-панели содержит только ID аккаунта и категории риска, без текста. Возможны ложные срабатывания; это не юридическое заключение.</p>
+        <p class="usage-summary usage-summary--chat" id="chat-usage" role="status" aria-live="polite" hidden></p>
+        <p class="muted chat__voice-status" id="chat-voice-status" role="status" aria-live="polite" hidden></p>
+        <audio id="chat-voice-audio" controls autoplay playsinline hidden></audio>
+        <div class="chat__log" id="chat-log" role="log" aria-live="polite"></div>
+        <p class="msg" id="chat-msg" role="alert" hidden></p>
+        <form class="chat__form" id="chat-form" novalidate>
+          <textarea id="chat-input" rows="1" maxlength="500" placeholder="Напишите сообщение..." aria-label="Сообщение"></textarea>
+          <button class="btn btn--primary" id="chat-send" type="submit">Отправить</button>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="career-dialog" aria-labelledby="career-title">
     <div class="modal__head">
-      <h2 id="chat-title">Чат с ИИ о работе</h2>
+      <h2 id="career-title">Аудит резюме и skill gaps</h2>
+      <button class="btn btn--ghost btn--sm" id="career-close" type="button">Закрыть</button>
+    </div>
+    <form id="career-form">
+      <label class="field" for="career-role">Целевая должность или роль
+        <input id="career-role" type="text" maxlength="200" placeholder="Например, Junior Python Developer">
+      </label>
+      <button class="btn btn--primary" id="career-submit" type="submit">Сделать аудит</button>
+    </form>
+    <p class="msg" id="career-msg" role="alert" hidden></p>
+    <div id="career-result" class="career-result" aria-live="polite"></div>
+  </dialog>
+
+  <dialog class="modal" id="interview-dialog" aria-labelledby="interview-title">
+    <div class="modal__head">
+      <h2 id="interview-title">Строгое интервью с ИИ</h2>
       <div class="chat__tools">
-        <button class="btn btn--ghost btn--sm" id="chat-clear" type="button">Очистить</button>
-        <button class="btn btn--ghost btn--sm" id="chat-close" type="button">Закрыть</button>
+        <button class="btn btn--ghost btn--sm" id="interview-history-toggle" type="button" aria-expanded="false">История</button>
+        <button class="btn btn--ghost btn--sm" id="interview-close" type="button">Закрыть</button>
       </div>
     </div>
-    <p class="muted chat__note">Только вопросы о работе и карьере. ИИ учитывает ваше резюме и подбирает вакансии под ваши термины.</p>
-    <div class="chat__log" id="chat-log" role="log" aria-live="polite"></div>
-    <div class="chat__chips" id="chat-chips"></div>
-    <p class="msg" id="chat-msg" role="alert" hidden></p>
-    <form class="chat__form" id="chat-form" novalidate>
-      <textarea id="chat-input" rows="1" maxlength="500" placeholder="Например: какие работы с большой зарплатой мне подойдут?" aria-label="Сообщение"></textarea>
-      <button class="btn btn--primary" id="chat-send" type="submit">Отправить</button>
-    </form>
+    <p class="muted interview-note">ИИ задаёт вопросы вслух и разбирает ответы по существу: не соглашается автоматически и признаёт неопределённость. Сохраняется текстовая расшифровка, не аудио.</p>
+    <label class="field" for="interview-role">Целевая роль
+      <input id="interview-role" type="text" maxlength="200" placeholder="Если пусто, возьмём должности из фильтров">
+    </label>
+    <button class="btn btn--primary" id="interview-start" type="button">Начать голосовое интервью</button>
+    <p class="msg" id="interview-msg" role="alert" hidden></p>
+    <section class="interview-history" id="interview-history" hidden aria-label="История интервью">
+      <h3>Сохранённые интервью</h3>
+      <div id="interview-history-list" class="interview-history__list"></div>
+    </section>
+    <section id="interview-session" hidden>
+      <p class="interview-question" id="interview-question"></p>
+      <section class="interview-live" id="interview-live-panel" hidden>
+        <p class="interview-live__status" id="interview-live-status" role="status" aria-live="polite"></p>
+        <audio id="interview-live-audio" controls autoplay playsinline hidden></audio>
+        <div class="interview-live__log" id="interview-live-log" role="log" aria-live="polite"></div>
+        <div class="interview-live__actions">
+          <button class="btn btn--ghost btn--sm" id="interview-text-mode" type="button">Перейти к тексту</button>
+          <button class="btn btn--danger btn--sm" id="interview-finish" type="button">Завершить и сохранить</button>
+        </div>
+      </section>
+      <button class="btn btn--ghost" id="interview-live-start" type="button" hidden>Подключить голос</button>
+      <form id="interview-answer-form">
+        <label class="field" for="interview-answer">Ваш ответ
+          <textarea id="interview-answer" rows="5" maxlength="3000"></textarea>
+        </label>
+        <button class="btn btn--primary" id="interview-submit" type="submit">Получить разбор</button>
+      </form>
+      <div id="interview-feedback" class="interview-feedback" aria-live="polite"></div>
+    </section>
   </dialog>
 
   <dialog class="modal modal--sm" id="confirm-dialog" aria-labelledby="confirm-title">
@@ -247,6 +829,7 @@
   </dialog>
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
-  <script src="/app.js?v=6" defer></script>
+  <script src="/i18n.js?v=28" defer></script>
+  <script src="/app.js?v=40" defer></script>
 </body>
 </html>

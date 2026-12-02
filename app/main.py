@@ -13,7 +13,8 @@ from aiogram.exceptions import TelegramNetworkError
 from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.types import Update
 from fastapi import FastAPI, Header, HTTPException, Request
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
+from pymongo.errors import PyMongoError
 
 from app import container
 from app.bot.handlers import router
@@ -145,6 +146,20 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Job Assistant", lifespan=lifespan)
+
+
+@app.exception_handler(PyMongoError)
+async def mongo_unavailable(request: Request, exc: PyMongoError) -> JSONResponse:
+    log.warning(
+        "MongoDB request unavailable: path=%s error=%s",
+        request.url.path,
+        type(exc).__name__,
+    )
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "База данных временно недоступна. Повторите попытку через несколько секунд."},
+        headers={"Retry-After": "5"},
+    )
 
 
 @app.get("/health")

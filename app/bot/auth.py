@@ -72,6 +72,14 @@ class AccountMiddleware(BaseMiddleware):
         if user is None:
             return await handler(event, data)
         account = await accounts.get_account_by_telegram(user.id)
+        if account and account.get("admin_blocked"):
+            if isinstance(event, CallbackQuery):
+                await event.answer("Аккаунт заблокирован.", show_alert=True)
+                if isinstance(event.message, Message):
+                    await event.message.answer(accounts.ACCOUNT_BLOCKED_MESSAGE)
+            elif isinstance(event, Message):
+                await event.answer(accounts.ACCOUNT_BLOCKED_MESSAGE)
+            return None
         if account:
             data["account"] = account
             return await handler(event, data)

@@ -38,7 +38,7 @@ def world(monkeypatch):
 def web_client() -> TestClient:
     app = FastAPI()
     app.include_router(web.router)
-    return TestClient(app)
+    return TestClient(app, base_url="https://testserver")
 
 
 class Chat:
@@ -261,6 +261,27 @@ def test_middleware_passes_account_after_login():
     assert got["account"]["login"] == "ann_dev"
 
 
+def test_middleware_denies_banned_linked_telegram_account():
+    bot = Chat(7)
+    bot.register()
+    account = bot.account()
+    run(mongo.web_accounts.update_one(
+        {"_id": account["_id"]},
+        {"$set": {"admin_blocked": True}},
+    ))
+    mw = auth.AccountMiddleware()
+    seen = []
+
+    async def handler(event, data):
+        seen.append(data.get("account"))
+
+    message = bot.message("🔍 Поиск вакансий")
+    run(mw(handler, message, {"event_from_user": message.from_user, "state": bot.state}))
+
+    assert seen == []
+    assert "чёрный список" in bot.sent[-1].lower()
+
+
 def test_start_for_guest_shows_auth_buttons_and_for_user_shows_menu():
     bot = Chat(7)
     sent = []
@@ -295,6 +316,13 @@ def test_accounts_module_conflicts_and_user_key_fallback():
     assert run(accounts.get_account_by_identifier("BOB"))["email"] == "b@x.co"
     assert run(accounts.get_account_by_identifier("b@x.co"))["login"] == "bob"
     assert run(accounts.get_account_by_identifier("")) is None
+
+
+def test_accounts_module_rejects_reserved_admin_email(monkeypatch):
+    monkeypatch.setattr(accounts.settings, "admin_emails", "Admin@example.com")
+    with pytest.raises(accounts.AccountConflict, match="email"):
+        run(accounts.create_account("A", "admin@example.com", "correct-horse", "admin"))
+    assert run(accounts.get_account_by_email("admin@example.com")) is None
 
 
 # ---------- старые данные присоединяются к аккаунту ----------
