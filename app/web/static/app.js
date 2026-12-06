@@ -976,7 +976,7 @@
     $("#purchase-hint").textContent = "Подготавливаем подтверждение…";
     $("#purchase-selected").textContent = `${t("Тариф")} «${t(PLAN_TITLES[requestedPlan])}» ${t("выбран.")}`;
     highlightPlan(requestedPlan);
-    showMsg($("#purchase-msg"), "Отправляем PIN на ваш email…", true);
+    showMsg($("#purchase-msg"), "Подготавливаем подтверждение тарифа…", true);
     if (!purchaseDialog.open) openDialog(purchaseDialog);
     pinRequestPending = true;
     $("#purchase-close").disabled = true;
@@ -989,13 +989,35 @@
         body: JSON.stringify({ plan: requestedPlan }),
       });
       pinPlan = requestedPlan;
-      $("#purchase-title").textContent = result.demo_mode ? "Подтвердите PIN" : "Подтвердите email";
-      $("#purchase-hint").textContent = result.demo_mode
-        ? t("MVP-режим: письмо не отправляется. Введите любые 6 цифр.")
-        : `${t("PIN отправлен на")} ${state.account?.email || t("email аккаунта")}. ${t("Он действует 10 минут.")}`;
-      const purchaseMessage = result.demo_mode
-        ? t("Демо-режим: письмо не отправляется. Введите любые 6 цифр для подтверждения тарифа.")
-        : `${t("PIN отправлен на")} ${state.account?.email || t("email аккаунта")}. ${t("Это тестовая активация без списания.")}`;
+      const credentialInput = $("#purchase-pin");
+      if (result.password_mode) {
+        $("#purchase-title").textContent = t("Подтвердите пароль");
+        $("#purchase-label").textContent = t("Пароль демо-активации");
+        $("#purchase-submit").textContent = t("Активировать демо-тариф");
+        $("#purchase-hint").textContent = t("Введите пароль. Реальная оплата не проводится.");
+        credentialInput.type = "password";
+        credentialInput.inputMode = "text";
+        credentialInput.autocomplete = "current-password";
+        credentialInput.maxLength = 128;
+        credentialInput.removeAttribute("pattern");
+      } else {
+        $("#purchase-title").textContent = result.demo_mode ? "Подтвердите PIN" : "Подтвердите email";
+        $("#purchase-label").textContent = t("Шестизначный PIN");
+        $("#purchase-submit").textContent = t("Подтвердить PIN");
+        $("#purchase-hint").textContent = result.demo_mode
+          ? t("MVP-режим: письмо не отправляется. Введите любые 6 цифр.")
+          : `${t("PIN отправлен на")} ${state.account?.email || t("email аккаунта")}. ${t("Он действует 10 минут.")}`;
+        credentialInput.type = "text";
+        credentialInput.inputMode = "numeric";
+        credentialInput.autocomplete = "one-time-code";
+        credentialInput.maxLength = 6;
+        credentialInput.pattern = "[0-9]{6}";
+      }
+      const purchaseMessage = result.password_mode
+        ? t("Демо-активация: реальная оплата не проводится.")
+        : result.demo_mode
+          ? t("Демо-режим: письмо не отправляется. Введите любые 6 цифр для подтверждения тарифа.")
+          : `${t("PIN отправлен на")} ${state.account?.email || t("email аккаунта")}. ${t("Это тестовая активация без списания.")}`;
       showMsg($("#purchase-msg"), purchaseMessage, true);
       $("#purchase-form").hidden = false;
       $("#purchase-pin").focus();
@@ -1058,9 +1080,14 @@
     busy(btn, true);
     showMsg($("#purchase-msg"), "");
     try {
+      const credential = $("#purchase-pin").value;
       const p = await api("/api/purchase/confirm", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pin: $("#purchase-pin").value.trim() }),
+        body: JSON.stringify(
+          $("#purchase-pin").type === "password"
+            ? { password: credential }
+            : { pin: credential.trim() },
+        ),
       });
       state.profile = p;
       state.account = p.account;

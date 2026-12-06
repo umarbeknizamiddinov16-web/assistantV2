@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     gmail_app_password: str = ""
     gmail_sender_name: str = "SmartAI Assistent"
     purchase_demo_mode: bool = False
+    purchase_demo_password: str = ""
     adzuna_app_id: str = ""
     adzuna_app_key: str = ""
     jooble_api_key: str = ""

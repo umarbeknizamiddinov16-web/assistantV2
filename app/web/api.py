@@ -978,8 +978,9 @@ async def logout(request: Request, response: Response):
     return {"ok": True}
 
 
-class PurchasePinIn(BaseModel):
-    pin: str = Field(min_length=1, max_length=20)
+class PurchaseConfirmIn(BaseModel):
+    pin: str | None = Field(default=None, max_length=20)
+    password: str | None = Field(default=None, max_length=128)
 
 
 class PurchaseRequestIn(BaseModel):
@@ -990,37 +991,53 @@ class PurchaseRequestIn(BaseModel):
 async def purchase_request(request: Request, body: PurchaseRequestIn = PurchaseRequestIn()):
     acc = await _account(request)
     try:
-        ensure_email_configured()
+        ensure_email_configured(password_demo=bool(settings.purchase_demo_password))
     except PurchaseError as e:
         raise HTTPException(503, str(e))
     _limit("purchase-request", str(acc["_id"]), 3, 3600, "PIN можно запрашивать не чаще трёх раз в час.")
     try:
-        await request_pin(acc, body.plan)
+        if settings.purchase_demo_password:
+            await request_pin(acc, body.plan, password_demo=True)
+        else:
+            await request_pin(acc, body.plan)
     except PurchaseError as e:
         raise HTTPException(503, str(e))
+    if settings.purchase_demo_password:
+        return {
+            "ok": True,
+            "demo_mode": True,
+            "password_mode": True,
+            "message": "Демо-активация: введите пароль. Реальная оплата не проводится.",
+        }
     if settings.purchase_demo_mode:
         return {
             "ok": True,
             "demo_mode": True,
+            "password_mode": False,
             "message": "Демо-режим: письмо не отправляется. Введите любые 6 цифр для подтверждения тарифа.",
         }
     return {
         "ok": True,
         "demo_mode": False,
+        "password_mode": False,
         "message": f"PIN отправлен на {acc['email']}. Это тестовая активация без списания.",
     }
 
 
 @router.post("/purchase/confirm")
-async def purchase_confirm(body: PurchasePinIn, request: Request):
+async def purchase_confirm(body: PurchaseConfirmIn, request: Request):
     acc = await _account(request)
     try:
-        ensure_purchase_flow_enabled()
+        ensure_purchase_flow_enabled(password_demo=bool(settings.purchase_demo_password))
     except PurchaseError as e:
         raise HTTPException(503, str(e))
     _limit("purchase-confirm", str(acc["_id"]), 10, 600, "Слишком много попыток. Запросите новый PIN позже.")
     try:
-        await confirm_pin(acc["_id"], body.pin.strip())
+        credential = body.password if body.password is not None else (body.pin or "").strip()
+        if settings.purchase_demo_password:
+            await confirm_pin(acc["_id"], credential, password_demo=True)
+        else:
+            await confirm_pin(acc["_id"], credential)
     except PurchaseError as e:
         raise HTTPException(422, str(e))
     refreshed = await accounts.get_account_by_id(acc["_id"])

@@ -30,13 +30,17 @@ class PurchaseError(Exception):
     """Purchase confirmation could not be completed."""
 
 
-def ensure_purchase_flow_enabled() -> None:
-    if settings.app_env != "development":
+def ensure_purchase_flow_enabled(*, password_demo: bool = False) -> None:
+    if settings.app_env != "development" and not (
+        password_demo and settings.purchase_demo_password
+    ):
         raise PurchaseError(PURCHASES_DISABLED)
 
 
-def ensure_email_configured() -> None:
-    ensure_purchase_flow_enabled()
+def ensure_email_configured(*, password_demo: bool = False) -> None:
+    ensure_purchase_flow_enabled(password_demo=password_demo)
+    if password_demo and settings.purchase_demo_password:
+        return
     if not settings.purchase_demo_mode and (not settings.gmail_address or not settings.gmail_app_password):
         raise PurchaseError(EMAIL_NOT_CONFIGURED)
 
@@ -58,10 +62,14 @@ def _send_email(to: str, pin: str, plan_title: str = "Sprint", plan_days: int = 
         raise PurchaseError("Не удалось отправить PIN через Gmail. Проверьте настройки почты и попробуйте ещё раз.") from e
 
 
-async def request_pin(account: dict, plan: str = "sprint") -> None:
+async def request_pin(
+    account: dict, plan: str = "sprint", *, password_demo: bool = False
+) -> None:
     if plan not in PLANS:
         raise PurchaseError("Выбран неизвестный тариф.")
-    ensure_email_configured()
+    ensure_email_configured(password_demo=password_demo)
+    password_mode = password_demo and bool(settings.purchase_demo_password)
+    demo_mode = settings.purchase_demo_mode and not password_mode
     now = datetime.now(timezone.utc)
     previous = await mongo.purchase_pins.find_one({"_id": account["_id"]})
     created_at = previous.get("created_at") if previous else None
@@ -75,7 +83,8 @@ async def request_pin(account: dict, plan: str = "sprint") -> None:
     request_id = secrets.token_hex(16)
     pin_record = {
         "request_id": request_id,
-        "demo_mode": settings.purchase_demo_mode,
+        "demo_mode": demo_mode,
+        "password_mode": password_mode,
         "plan": plan,
         "expires_at": now + timedelta(minutes=PIN_MINUTES),
         "cleanup_at": window_start + timedelta(hours=1),
@@ -83,25 +92,25 @@ async def request_pin(account: dict, plan: str = "sprint") -> None:
         "created_at": window_start,
         "request_count": request_count + 1,
     }
-    if not settings.purchase_demo_mode:
+    if not demo_mode and not password_mode:
         pin = f"{secrets.randbelow(1_000_000):06d}"
         salt = secrets.token_hex(16)
         pin_record["pin_hash"] = _pin_hash(account["_id"], pin, salt)
         pin_record["pin_salt"] = salt
     pin_update = {"$set": pin_record}
-    if settings.purchase_demo_mode:
+    if demo_mode or password_mode:
         pin_update["$unset"] = {"pin_hash": "", "pin_salt": ""}
     await mongo.purchase_pins.update_one({"_id": account["_id"]}, pin_update, upsert=True)
-    if not settings.purchase_demo_mode:
+    if not demo_mode and not password_mode:
         await asyncio.to_thread(
             _send_email, account["email"], pin, PLANS[plan]["title"], PLANS[plan]["days"]
         )
 
 
-async def confirm_pin(account_id, pin: str) -> tuple[str, datetime]:
-    ensure_purchase_flow_enabled()
-    if len(pin) != 6 or not pin.isdigit():
-        raise PurchaseError("Введите шестизначный PIN.")
+async def confirm_pin(
+    account_id, pin: str, *, password_demo: bool = False
+) -> tuple[str, datetime]:
+    ensure_purchase_flow_enabled(password_demo=password_demo)
     now = datetime.now(timezone.utc)
     record = await mongo.purchase_pins.find_one(
         {"_id": account_id, "expires_at": {"$gt": now}, "attempts": {"$lt": MAX_PIN_ATTEMPTS}}
@@ -114,14 +123,29 @@ async def confirm_pin(account_id, pin: str) -> tuple[str, datetime]:
         if record.get("request_id")
         else {"pin_hash": record["pin_hash"]}
     )
-    if not demo_mode and not hmac.compare_digest(
-        record["pin_hash"], _pin_hash(account_id, pin, record["pin_salt"])
-    ):
+    password_mode = record.get("password_mode", False)
+    if password_mode:
+        if not password_demo:
+            raise PurchaseError(PURCHASES_DISABLED)
+        matches = bool(settings.purchase_demo_password) and hmac.compare_digest(
+            pin, settings.purchase_demo_password
+        )
+    elif password_demo and settings.purchase_demo_password:
+        raise PurchaseError("Подтверждение устарело. Запросите активацию заново.")
+    elif len(pin) != 6 or not pin.isdigit():
+        raise PurchaseError("Введите шестизначный PIN.")
+    elif demo_mode:
+        matches = True
+    else:
+        matches = hmac.compare_digest(
+            record["pin_hash"], _pin_hash(account_id, pin, record["pin_salt"])
+        )
+    if not matches:
         await mongo.purchase_pins.update_one(
             {"_id": account_id, **record_match, "attempts": {"$lt": MAX_PIN_ATTEMPTS}},
             {"$inc": {"attempts": 1}},
         )
-        raise PurchaseError("Неверный PIN.")
+        raise PurchaseError("Неверный пароль." if password_mode else "Неверный PIN.")
     plan = record.get("plan", "sprint")
     if plan not in PLANS:
         raise PurchaseError("Для этого PIN не найден тариф. Запросите новый.")

@@ -162,3 +162,44 @@ def test_production_cannot_request_or_confirm_free_subscription(purchase_db, mon
         assert pin["request_id"] == "preexisting-demo-request"
 
     run(scenario())
+
+
+def test_production_password_demo_requires_password_and_activates_selected_plan(
+    purchase_db, monkeypatch
+):
+    account_id = ObjectId()
+    account = {"_id": account_id, "email": "candidate@example.com"}
+    password = "demo-pass"
+    monkeypatch.setattr(purchase_service.settings, "app_env", "production")
+    monkeypatch.setattr(purchase_service.settings, "purchase_demo_password", password)
+    monkeypatch.setattr(purchase_service.settings, "purchase_demo_mode", False)
+
+    def unexpected_email(*_args, **_kwargs):
+        pytest.fail("Password demo mode must not send an email.")
+
+    monkeypatch.setattr(purchase_service, "_send_email", unexpected_email)
+
+    async def scenario():
+        await mongo.web_accounts.insert_one(account)
+        with pytest.raises(PurchaseError, match="реальная платежная система ещё не подключена"):
+            await purchase_service.request_pin(account, "full_search")
+        await purchase_service.request_pin(account, "full_search", password_demo=True)
+        record = await mongo.purchase_pins.find_one({"_id": account_id})
+        assert record["password_mode"] is True
+        assert record["plan"] == "full_search"
+        assert "pin_hash" not in record
+        with pytest.raises(PurchaseError, match="Неверный пароль"):
+            await purchase_service.confirm_pin(account_id, "wrong", password_demo=True)
+        record = await mongo.purchase_pins.find_one({"_id": account_id})
+        assert record["attempts"] == 1
+        with pytest.raises(PurchaseError, match="реальная платежная система ещё не подключена"):
+            await purchase_service.confirm_pin(account_id, password)
+        plan, expiry = await purchase_service.confirm_pin(
+            account_id, password, password_demo=True
+        )
+        assert plan == "full_search"
+        assert expiry > datetime.now(timezone.utc)
+        activated = await mongo.web_accounts.find_one({"_id": account_id})
+        assert activated["plan"] == "full_search"
+
+    run(scenario())

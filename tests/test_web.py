@@ -850,6 +850,36 @@ def test_production_purchase_endpoints_fail_closed(client, monkeypatch):
     assert "платежная система" in requested.json()["detail"]
 
 
+def test_production_password_demo_uses_password_confirmation(client, monkeypatch):
+    client.register()
+    monkeypatch.setattr(web.settings, "app_env", "production")
+    monkeypatch.setattr(web.settings, "purchase_demo_password", "demo-pass")
+    monkeypatch.setattr(web.settings, "purchase_demo_mode", False)
+    selected_plan = []
+
+    async def request_demo(account, plan, *, password_demo=False):
+        assert password_demo is True
+        selected_plan.append(plan)
+
+    async def confirm_demo(account_id, credential, *, password_demo=False):
+        assert password_demo is True
+        assert credential == "demo-pass"
+        account = next(a for a in client.accounts.values() if a["_id"] == account_id)
+        account["plan"] = selected_plan[-1]
+        account["subscription_expires_at"] = datetime.now(timezone.utc) + timedelta(days=30)
+
+    monkeypatch.setattr(web, "request_pin", request_demo)
+    monkeypatch.setattr(web, "confirm_pin", confirm_demo)
+
+    requested = client.post("/api/purchase/request", json={"plan": "full_search"})
+    assert requested.status_code == 200
+    assert requested.json()["password_mode"] is True
+    assert selected_plan == ["full_search"]
+    confirmed = client.post("/api/purchase/confirm", json={"password": "demo-pass"})
+    assert confirmed.status_code == 200
+    assert confirmed.json()["account"]["plan"] == "full_search"
+
+
 def test_free_interview_trial_and_paid_career_audit(client, monkeypatch):
     client.register()
     client.put("/api/resume", json={"text": "Опыт Python и SQL. " * 10})

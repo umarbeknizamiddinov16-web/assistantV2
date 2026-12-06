@@ -392,7 +392,7 @@
           <p>В планах — реферальная скидка другу после получения оффера. Размер скидки и подтверждение оффера будут уточнены перед запуском реальной оплаты.</p>
         </div>
       </aside>
-      <p class="plans-disclaimer">Это MVP-демо: письма и реальные платежи не используются. Любые шесть цифр подтверждают выбранный тариф.</p>
+      <p class="plans-disclaimer">Покупка тарифа работает в демо-режиме: реальные платежи не проводятся.</p>
     </section>
 
     <section class="admin-page" id="admin-page" hidden aria-labelledby="admin-title">
@@ -690,12 +690,12 @@
         <button class="btn btn--ghost btn--sm" id="purchase-close" type="button">Закрыть</button>
       </div>
       <p class="plans-selected" id="purchase-selected"></p>
-      <p class="purchase-dialog__hint" id="purchase-hint">Введите любые 6 цифр. Письмо не отправляется.</p>
+      <p class="purchase-dialog__hint" id="purchase-hint">Введите данные для подтверждения тарифа.</p>
       <form id="purchase-form" hidden>
-        <label class="field" for="purchase-pin">Шестизначный PIN
+        <label class="field" for="purchase-pin" id="purchase-label">Шестизначный PIN
           <input id="purchase-pin" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
         </label>
-        <button class="btn btn--primary" type="submit">Подтвердить PIN</button>
+        <button class="btn btn--primary" type="submit" id="purchase-submit">Подтвердить PIN</button>
       </form>
       <p class="msg" id="purchase-msg" role="status" aria-live="polite" hidden></p>
     </div>
