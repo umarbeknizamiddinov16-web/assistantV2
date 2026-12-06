@@ -25,6 +25,7 @@ from app.web import api as web
 @pytest.fixture()
 def client(monkeypatch):
     monkeypatch.setattr(web.settings, "app_env", "development")
+    monkeypatch.setattr(web.settings, "purchase_demo_password", "")
     safety_alerts = _AdminCollection()
     monkeypatch.setattr(
         web,
