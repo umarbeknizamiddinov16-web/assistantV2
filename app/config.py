@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     trusted_proxy_ips: str = ""
 
     openai_api_key: str
-    openai_model: str = "gpt-4o-mini"
+    openai_model: str = "gpt-6-luna"
     openai_admin_assistant_model: str = "gpt-6-luna"
     openai_fallback_model: str = ""
     openrouter_api_key: str = ""

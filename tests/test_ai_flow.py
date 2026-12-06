@@ -247,6 +247,7 @@ def test_ai_chat_falls_back_to_second_model_and_reports_error():
 class World:
     def __init__(self, monkeypatch, scores, final=None, screen_error=False, profile_error=False, cached_profile=False):
         self.events, self.stages, self.plans = [], [], []
+        self.searched_filters = None
         self.vacs = [{"_id": ObjectId(), "source_id": f"jobboard_{t}", "title": t, "company": "C"} for t in scores]
         self.scores, self.final = scores, final or {}
         self.user = {"_id": ObjectId(), "resume_text": RESUME, "filters": {"keywords": ["py"], "location": "Ташкент", "employment_type": "полная"}}
@@ -272,8 +273,9 @@ class World:
         monkeypatch.setattr(svc.settings, "max_vacancies_per_search", 5)
 
         class Scraper:
-            async def search(self, _f):
+            async def search(self, filters):
                 world.events.append("sources")
+                world.searched_filters = filters
                 return world.vacs
 
         class AI:
@@ -343,6 +345,26 @@ def test_cached_profile_is_not_read_again(monkeypatch):
     w = World(monkeypatch, {"A": 90}, cached_profile=True)
     w.search()
     assert "profile" not in w.events and w.stages[0] == svc.STAGE_READING
+
+
+def test_search_uses_resume_roles_when_no_manual_titles_are_set(monkeypatch):
+    w = World(monkeypatch, {"A": 90})
+    w.user["filters"]["keywords"] = []
+
+    w.search()
+
+    assert w.searched_filters["keywords"] == PROFILE["search_queries"]
+    assert w.searched_filters["location"] == "Ташкент"
+
+
+def test_search_reports_when_resume_roles_cannot_be_read(monkeypatch):
+    w = World(monkeypatch, {"A": 90}, profile_error=True)
+    w.user["filters"]["keywords"] = []
+
+    with pytest.raises(svc.ProfileError, match="Не удалось определить"):
+        w.search()
+
+    assert "sources" not in w.events
 
 
 def test_search_still_works_when_ai_cannot_screen_or_read(monkeypatch):

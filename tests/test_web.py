@@ -673,7 +673,7 @@ def test_onboarded_flag(client):
     client.register()
     client.put("/api/resume", json={"text": "Опыт Python и SQL. " * 10})
     assert client.get("/api/me").json()["onboarded"] is False
-    client.put("/api/filters", json={"keywords": ["Python"]})
+    client.put("/api/filters", json={"keywords": [], "country": "UZ", "city": "Tashkent"})
     assert client.get("/api/me").json()["onboarded"] is True
 
 
@@ -699,7 +699,8 @@ def test_resume_file_txt_and_bad_ext(client):
 
 def test_filters(client):
     client.register()
-    assert client.put("/api/filters", json={"keywords": [" "], "location": "Ташкент"}).status_code == 422
+    empty = client.put("/api/filters", json={"keywords": [" "], "location": "Ташкент"})
+    assert empty.status_code == 200 and empty.json()["filters"]["keywords"] == []
     r = client.put("/api/filters", json={"keywords": ["Python", " QA "], "location": "Самарканд", "employment_type": "Полная"})
     assert r.json()["filters"] == {"keywords": ["Python", "QA"], "location": "Самарканд", "employment_type": "полная"}
 
@@ -992,8 +993,6 @@ def test_search_requires_profile_then_streams(client):
     client.register()
     assert client.get("/api/search").status_code == 422
     client.put("/api/resume", json={"text": "Опыт Python и SQL. " * 10})
-    assert client.get("/api/search").status_code == 422  # нет должностей
-    client.put("/api/filters", json={"keywords": ["Python"], "location": "Ташкент", "employment_type": "полная"})
 
     r = client.get("/api/search")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/event-stream")
@@ -1349,21 +1348,21 @@ def test_chat_is_rate_limited(client, fake_chat):
     assert codes[:20] == [200] * 20 and 429 in codes[20:]
 
 
-def test_usage_limits_are_exposed_and_search_stops_after_seven_runs(client):
+def test_usage_limits_are_exposed_and_search_stops_after_four_runs_for_free(client):
     client.register()
     usage = client.get("/api/me").json()["usage"]
     assert usage["chat"]["daily_limit"] == 10
     assert usage["chat"]["period_limit"] == 100
-    assert usage["search"]["daily_limit"] == 7
+    assert usage["search"]["daily_limit"] == 4
     assert usage["voice"]["session_limit"] == 5
 
     client.put("/api/resume", json={"text": "Опыт Python и SQL. " * 10})
     client.put("/api/filters", json={"keywords": ["Python"]})
-    responses = [client.get("/api/search") for _ in range(8)]
-    assert all(response.status_code == 200 for response in responses[:7])
-    assert responses[7].status_code == 429
-    assert "7 поисков" in responses[7].json()["detail"]
-    assert client.get("/api/me").json()["usage"]["search"]["daily_used"] == 7
+    responses = [client.get("/api/search") for _ in range(5)]
+    assert all(response.status_code == 200 for response in responses[:4])
+    assert responses[4].status_code == 429
+    assert "4 поиска" in responses[4].json()["detail"]
+    assert client.get("/api/me").json()["usage"]["search"]["daily_used"] == 4
 
 
 def test_chat_daily_limit_and_paid_plan_quotas(client, fake_chat):

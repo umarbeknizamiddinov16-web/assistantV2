@@ -47,6 +47,37 @@ def test_free_chat_quota_resets_daily_and_after_fifteen_days(usage_db):
     run(scenario())
 
 
+def test_search_daily_limit_depends_on_plan(usage_db):
+    now = datetime.now(timezone.utc)
+    expected_limits = {
+        "free": 4,
+        "sprint": 7,
+        "full_search": 9,
+        "career_growth": 4,
+    }
+
+    async def scenario():
+        for index, (plan, expected) in enumerate(expected_limits.items()):
+            account = {
+                "user_key": -20 - index,
+                "plan": plan,
+                "created_at": now,
+                "subscription_started_at": now,
+                "subscription_expires_at": now + timedelta(days=30),
+            }
+            if plan == "free":
+                account.pop("subscription_expires_at")
+            for _ in range(expected):
+                usage = await usage_limits.consume(account, "search", now=now)
+            assert usage["search"]["daily_limit"] == expected
+            assert usage["search"]["daily_used"] == expected
+            assert usage["search"]["period_limit"] is None
+            with pytest.raises(UsageLimitExceeded):
+                await usage_limits.consume(account, "search", now=now)
+
+    run(scenario())
+
+
 def test_paid_plan_quotas_and_voice_session_reservation(usage_db):
     now = datetime.now(timezone.utc)
     sprint = {

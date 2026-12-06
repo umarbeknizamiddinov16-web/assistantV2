@@ -163,19 +163,29 @@ class AnalysisService:
             user = await repo.get_or_create_user(telegram_id)
             if not (user.get("resume_text") or "").strip():
                 raise ProfileError("Сначала добавьте резюме: «📄 Резюме».")
-            if not user["filters"].get("keywords"):
-                raise ProfileError("Сначала задайте должности в «⚙️ Фильтры».")
 
             rhash = repo.resume_hash(user["resume_text"])
             await stage(STAGE_READING)
             profile = await self.ensure_profile(user)
 
+            search_filters = {**repo.DEFAULT_FILTERS, **(user.get("filters") or {})}
+            if not search_filters.get("keywords"):
+                profile = profile or {}
+                search_filters["keywords"] = (
+                    profile.get("search_queries") or profile.get("roles") or []
+                )
+                if not search_filters["keywords"]:
+                    raise ProfileError(
+                        "Не удалось определить подходящие должности по резюме. "
+                        "Укажите их в фильтрах и повторите поиск."
+                    )
+
             await stage(STAGE_SEARCHING)
             if per_source_limit is None:
-                vacancies = await self.scraper.search(user["filters"])
+                vacancies = await self.scraper.search(search_filters)
             else:
                 vacancies = await self.scraper.search(
-                    user["filters"],
+                    search_filters,
                     per_source_limit=per_source_limit,
                 )
             if per_source_limit is not None:

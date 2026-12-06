@@ -36,7 +36,7 @@ class Mongo:
 
     async def connect(self) -> bool:
         uri = settings.mongodb_url
-        log.info("Проверка MongoDB URI: prefix=%r, len=%d", uri[:15], len(uri))
+        log.info("Проверка MongoDB URL: prefix=%r, len=%d", uri[:15], len(uri))
         if self.client is None:
             self.client = AsyncIOMotorClient(
                 uri,

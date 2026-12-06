@@ -297,7 +297,7 @@
   function renderFilters(f, options, pop = false) {
     state.keywords = [...f.keywords];
     renderTags();
-    setStatus("#filters-status", f.keywords.length > 0, pop);
+    setStatus("#filters-status", f.keywords.length > 0 || Boolean(f.country && f.city), pop);
 
     const countries = options.countries || [];
     const countrySelect = $("#country-select");
@@ -499,7 +499,7 @@
 
   function updateSearchButton(keepStatus = false) {
     const p = state.profile;
-    const ready = p && p.resume.has && p.filters.keywords.length > 0;
+    const ready = p && p.resume.has;
     const searchQuota = p && p.usage && p.usage.search;
     const searchAvailable = !searchQuota || searchQuota.daily_remaining > 0;
     $("#search-btn").disabled = !ready || state.searching || !searchAvailable;
@@ -509,7 +509,7 @@
         ? "Дневной лимит поиска исчерпан. Лимит обновится в 00:00 UTC."
         : ready
         ? "Всё готово. Запустите поиск."
-        : !p || !p.resume.has ? "Добавьте резюме и должности, затем запустите поиск." : "Осталось задать должности.";
+        : "Добавьте резюме, затем запустите поиск.";
     }
   }
 
@@ -1026,13 +1026,10 @@
     }
     if (action === "search") {
       if (state.profile?.usage?.search?.daily_remaining === 0) {
-        toast("Достигнут дневной лимит: можно запустить не более 7 поисков вакансий.");
+        toast("Дневной лимит поиска исчерпан. Лимит обновится в 00:00 UTC.");
         return;
       }
-      if (!state.profile.filters.keywords.length) {
-        $("#panel-filters").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-        toast("Укажите желаемые должности, чтобы подобрать вакансии.");
-      } else if (state.searching) {
+      if (state.searching) {
         toast("Поиск уже выполняется.");
       } else {
         $("#search-btn").click();

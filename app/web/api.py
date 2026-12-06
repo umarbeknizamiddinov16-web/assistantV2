@@ -344,7 +344,10 @@ def _me(acc: dict, user: dict) -> dict:
     }
     p["is_admin"] = _is_admin(acc)
     p["trial_interview_used"] = user.get("interview_trial_used", False)
-    p["onboarded"] = p["resume"]["has"] and bool(p["filters"]["keywords"])
+    p["onboarded"] = p["resume"]["has"] and (
+        bool(p["filters"]["keywords"])
+        or bool(p["filters"].get("country") and p["filters"].get("city"))
+    )
     return p
 
 
@@ -1842,8 +1845,6 @@ async def put_filters(body: FiltersIn, request: Request):
     acc = await _account(request)
     uid = acc["user_key"]
     keywords = [k.strip()[:80] for k in body.keywords if k.strip()]
-    if not keywords:
-        raise HTTPException(422, "Укажите хотя бы одну должность.")
     country = body.country.strip().upper()
     city = body.city.strip()
     if bool(country) != bool(city):
@@ -2329,8 +2330,6 @@ async def search(request: Request):
     user = await repo.get_or_create_user(uid)
     if not (user.get("resume_text") or "").strip():
         raise HTTPException(422, "Сначала добавьте резюме.")
-    if not (user.get("filters") or {}).get("keywords"):
-        raise HTTPException(422, "Сначала задайте должности в фильтрах.")
     _check_search_limit(ip, str(acc["_id"]))
     search_started_at = datetime.now(timezone.utc)
     await _consume_usage(acc, "search", now=search_started_at)

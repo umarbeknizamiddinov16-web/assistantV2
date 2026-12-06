@@ -30,6 +30,12 @@ def _active_plan(account: dict, now: datetime) -> str:
 
 
 def _specs_for_plan(plan: str) -> dict[str, UsageSpec]:
+    search_daily_limit = {
+        "sprint": 7,
+        "full_search": 9,
+        "career_growth": 4,
+    }.get(plan, 4)
+    search_unit = "поиска" if search_daily_limit == 4 else "поисков"
     if plan == "sprint":
         chat = UsageSpec(50, 700, 15, "сообщений")
         analysis = UsageSpec(25, 200, 15, "разборов")
@@ -44,7 +50,7 @@ def _specs_for_plan(plan: str) -> dict[str, UsageSpec]:
 
     specs = {
         "chat": chat,
-        "search": UsageSpec(7, None, None, "поисков"),
+        "search": UsageSpec(search_daily_limit, None, None, search_unit),
         "voice": voice,
     }
     if plan != "free":
