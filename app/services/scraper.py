@@ -277,13 +277,24 @@ class VacancyScraper:
 
     @staticmethod
     def _normalize_source_job(source: str, item: dict) -> dict:
-        description = strip_html(str(item.get("description") or item.get("snippet") or ""))
-        url = str(item.get("url") or item.get("redirect_url") or item.get("job_url") or "")
+        description = strip_html(str(item.get("description") or item.get("job_description") or item.get("snippet") or ""))
+        url = str(
+            item.get("url")
+            or item.get("redirect_url")
+            or item.get("job_url")
+            or item.get("job_apply_link")
+            or item.get("job_google_link")
+            or ""
+        )
         parsed_url = urlparse(url)
         if parsed_url.scheme not in {"https", "http"} or not parsed_url.netloc:
             url = ""
         employer = item.get("company")
-        company = employer.get("display_name", "") if isinstance(employer, dict) else str(employer or "")
+        company = (
+            employer.get("display_name", "")
+            if isinstance(employer, dict)
+            else str(employer or item.get("employer_name") or "")
+        )
         source_id = item.get("id") or item.get("job_id") or url
         if not source_id:
             identity = "|".join((str(item.get("title") or ""), company, url))
@@ -335,7 +346,7 @@ class VacancyScraper:
             skills = [s.strip() for s in skills.split(",") if s.strip()]
         return {
             "source_id": f"{source.lower()}_{source_id[:180]}",
-            "title": str(item.get("title") or item.get("name") or "Вакансия"),
+            "title": str(item.get("title") or item.get("job_title") or item.get("name") or "Вакансия"),
             "company": company,
             "description": description[:5000],
             "requirements": "",
@@ -381,7 +392,13 @@ class VacancyScraper:
             params={"query": f"{keyword} {location}".strip(), "num_pages": "1"},
             headers={"X-RapidAPI-Key": settings.rapidapi_key, "X-RapidAPI-Host": "jsearch.p.rapidapi.com"},
         )
-        items = payload.get("data") or []
+        raw_data = payload.get("data")
+        if isinstance(raw_data, dict):
+            items = raw_data.get("jobs") or []
+        elif isinstance(raw_data, list):
+            items = raw_data
+        else:
+            items = []
         return [self._normalize_source_job("jsearch", item) for item in items[:limit] if isinstance(item, dict)]
 
     async def _search_serpapi(self, keyword: str, location: str, limit: int) -> list[dict]:
