@@ -58,7 +58,9 @@ class Settings(BaseSettings):
     admin_account_ids: str = ""
 
     @field_validator(
-        "mongodb_url", "telegram_bot_token", "openai_api_key", "openrouter_api_key", mode="before"
+        "mongodb_url", "telegram_bot_token", "openai_api_key", "openrouter_api_key",
+        "rapidapi_key", "serpapi_api_key", "jooble_api_key", "adzuna_app_id", "adzuna_app_key",
+        mode="before"
     )
     @classmethod
     def clean_secrets(cls, v: str) -> str:

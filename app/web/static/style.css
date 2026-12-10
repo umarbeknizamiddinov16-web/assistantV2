@@ -278,7 +278,7 @@ body[data-view="vacancy"] .vacancy-page { display: grid; }
 .empty svg { color: var(--cobalt); }
 .empty[hidden] { display: none; }
 
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: grid; gap: 14px; box-shadow: var(--shadow); animation: arrive .5s cubic-bezier(.2, .9, .3, 1); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: grid; gap: 14px; align-content: start; box-shadow: var(--shadow); animation: arrive .5s cubic-bezier(.2, .9, .3, 1); }
 .card__top { display: flex; gap: 16px; align-items: center; }
 .card__title { display: grid; gap: 2px; min-width: 0; }
 .card__title h3 { margin: 0; font: 600 1.05rem/1.3 var(--body); overflow-wrap: anywhere; }
@@ -294,7 +294,7 @@ body[data-view="vacancy"] .vacancy-page { display: grid; }
 .card .chips { margin: 0; }
 .card__label { font-size: .85rem; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
 .card__ok { font-size: .9rem; color: var(--turq); font-weight: 500; }
-.card__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.card__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; align-self: start; }
 
 .letter { overflow: hidden; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
 .letter.open { grid-template-rows: 1fr; }
@@ -438,6 +438,8 @@ body[data-theme="dark"][data-premium="active"] .btn--danger:hover:not(:disabled)
 .authcard .field { margin-bottom: 14px; }
 .authcard form { display: block; }
 .authcard .btn--lg { width: 100%; margin-top: 4px; }
+.auth-verify { display: grid; gap: 12px; }
+.auth-verify .btn { width: 100%; }
 .auth-recovery { display: grid; gap: 12px; margin-top: 4px; padding-top: 20px; border-top: 1px solid var(--line); }
 .auth-recovery h2 { font-size: 1.05rem; }
 .auth-recovery .btn { width: 100%; }

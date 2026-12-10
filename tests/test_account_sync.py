@@ -1,5 +1,6 @@
 """Сквозные проверки: общий аккаунт бота и сайта. Реальные accounts/repositories на поддельной MongoDB."""
 import asyncio
+import re
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -27,10 +28,24 @@ def run(coro):
 loop = asyncio.new_event_loop()
 
 
+sent_codes: dict[str, str] = {}
+
+
 @pytest.fixture(autouse=True)
 def world(monkeypatch):
     monkeypatch.setattr(mongo, "db", AsyncMongoMockClient(tz_aware=True)["sync-test"])
     run(mongo.ensure_account_indexes())  # те же индексы уникальности, что создаёт connect()
+    monkeypatch.setattr(web.settings, "gmail_address", "sender@example.com")
+    monkeypatch.setattr(web.settings, "gmail_app_password", "app-password")
+    sent_codes.clear()
+
+    def fake_send_email(to, subject, body):
+        match = re.search(r"(\d{6})", body)
+        if match:
+            sent_codes[to.lower()] = match.group(1)
+
+    monkeypatch.setattr(web, "send_email", fake_send_email)
+    monkeypatch.setattr(auth, "send_email", fake_send_email)
     auth._hits.clear()
     web._hits.clear()
 
@@ -74,6 +89,7 @@ class Chat:
         self.say(auth.reg_login, login)
         self.say(auth.reg_password, password)
         self.say(auth.reg_email, email)
+        self.say(auth.reg_email_code, sent_codes[email.lower()])
         if name:
             self.say(auth.reg_name, name)
         else:
@@ -126,7 +142,9 @@ def test_existing_bot_data_is_kept_when_account_is_created():
 # ---------- аккаунт с сайта → вход в боте ----------
 def test_account_created_on_site_can_be_used_in_bot():
     site = web_client()
-    r = site.post("/api/auth/register", json={"login": "bob", "email": "bob@example.com", "password": "correct-horse"})
+    req = site.post("/api/auth/register/request", json={"login": "bob", "email": "bob@example.com", "password": "correct-horse"})
+    assert req.status_code == 200
+    r = site.post("/api/auth/register/confirm", json={"email": "bob@example.com", "code": sent_codes["bob@example.com"]})
     assert r.status_code == 200 and r.json()["account"]["telegram_linked"] is False
     site.put("/api/resume", json={"text": RESUME})
 
@@ -143,7 +161,9 @@ def test_account_created_on_site_can_be_used_in_bot():
 
 
 def test_wrong_password_does_not_link_and_attempts_are_limited():
-    web_client().post("/api/auth/register", json={"login": "bob", "email": "bob@example.com", "password": "correct-horse"})
+    site = web_client()
+    site.post("/api/auth/register/request", json={"login": "bob", "email": "bob@example.com", "password": "correct-horse"})
+    site.post("/api/auth/register/confirm", json={"email": "bob@example.com", "code": sent_codes["bob@example.com"]})
     bot = Chat(8)
     bot.login("bob", "bob@example.com", "wrong-password")
     assert bot.account() is None and "Неверный логин, пароль или email" in bot.sent[-1]
@@ -328,7 +348,9 @@ def test_accounts_module_rejects_reserved_admin_email(monkeypatch):
 # ---------- старые данные присоединяются к аккаунту ----------
 def site_account(login="bob", email="bob@example.com"):
     site = web_client()
-    r = site.post("/api/auth/register", json={"login": login, "email": email, "password": "correct-horse"})
+    req = site.post("/api/auth/register/request", json={"login": login, "email": email, "password": "correct-horse"})
+    assert req.status_code == 200
+    r = site.post("/api/auth/register/confirm", json={"email": email, "code": sent_codes[email.lower()]})
     assert r.status_code == 200
     return site
 

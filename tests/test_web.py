@@ -27,12 +27,26 @@ def client(monkeypatch):
     monkeypatch.setattr(web.settings, "app_env", "development")
     monkeypatch.setattr(web.settings, "purchase_demo_password", "")
     safety_alerts = _AdminCollection()
+    monkeypatch.setattr(web.settings, "gmail_address", "sender@example.com")
+    monkeypatch.setattr(web.settings, "gmail_app_password", "app-password")
     monkeypatch.setattr(
         web,
         "mongo",
-        SimpleNamespace(admin_settings=_AdminCollection(), admin_safety_alerts=safety_alerts),
+        SimpleNamespace(
+            admin_settings=_AdminCollection(),
+            admin_safety_alerts=safety_alerts,
+            registration_verifications=_AdminCollection(),
+        ),
     )
-    monkeypatch.setattr(web, "send_email", lambda *_args: None)
+    sent_codes: dict[str, str] = {}
+
+    def fake_send_email(to, _subject, body):
+        import re as _re
+        match = _re.search(r"(\d{6})", body)
+        if match:
+            sent_codes[to.lower()] = match.group(1)
+
+    monkeypatch.setattr(web, "send_email", fake_send_email)
 
     async def no_moderation_flags(_texts):
         return []
@@ -308,9 +322,27 @@ def client(monkeypatch):
     app = FastAPI()
     app.include_router(web.router)
     c = TestClient(app)
-    c.register = lambda email="ann@example.com", client=None, login=None: (client or c).post(
-        "/api/auth/register",
-        json={"login": login or email.split("@")[0], "name": "Анна", "email": email, "password": "correct-horse"})
+    def register_helper(email="ann@example.com", client=None, login=None, name="Анна", password="correct-horse", language="ru"):
+        target = client or c
+        req = target.post(
+            "/api/auth/register/request",
+            json={
+                "login": login or email.split("@")[0],
+                "name": name,
+                "email": email,
+                "password": password,
+                "language": language,
+            },
+        )
+        if req.status_code != 200:
+            return req
+        return target.post(
+            "/api/auth/register/confirm",
+            json={"email": email, "code": sent_codes[email.lower()]},
+        )
+
+    c.register = register_helper
+    c.sent_codes = sent_codes
 
     def provision_admin(email):
         account = asyncio.run(create_account("Администратор", email, "correct-horse", email.split("@")[0]))
@@ -374,25 +406,35 @@ def test_production_session_cookie_is_always_secure(client, monkeypatch):
 
 
 def test_register_validation(client):
-    bad = lambda **kw: client.post("/api/auth/register", json={"login": "anna_k", "name": "Анна", "email": "a@b.co", "password": "longenough", **kw})
+    bad = lambda **kw: client.post("/api/auth/register/request", json={"login": "anna_k", "name": "Анна", "email": "a@b.co", "password": "longenough", **kw})
     assert bad(login="ab").status_code == 422             # слишком короткий логин
     assert bad(login="имя пользователя").status_code == 422
     assert bad(login="-bad").status_code == 422
     assert bad(email="not-an-email").status_code == 422
     assert bad(password="short").status_code == 422
     assert bad(name=" ").status_code == 200                # имя необязательно: подставится логин
+    confirm = client.post("/api/auth/register/confirm", json={"email": "a@b.co", "code": client.sent_codes["a@b.co"]})
+    assert confirm.status_code == 200
     assert client.get("/api/me").json()["account"]["name"] == "anna_k"
 
 
+def test_register_email_verification_errors(client):
+    req = client.post(
+        "/api/auth/register/request",
+        json={"login": "verify_user", "email": "verify@example.com", "password": "correct-horse"},
+    )
+    assert req.status_code == 200
+    assert "verify@example.com" in client.sent_codes
+    assert client.post("/api/auth/register/confirm", json={"email": "verify@example.com", "code": "000000"}).status_code == 422
+    assert client.post("/api/auth/register/confirm", json={"email": "verify@example.com", "code": client.sent_codes["verify@example.com"]}).status_code == 200
+    assert client.post("/api/auth/register/confirm", json={"email": "verify@example.com", "code": client.sent_codes["verify@example.com"]}).status_code == 422
+
+
 def test_language_is_selected_on_registration_and_can_be_changed(client):
-    registered = client.post(
-        "/api/auth/register",
-        json={
-            "login": "uz_user",
-            "email": "uz@example.com",
-            "password": "correct-horse",
-            "language": "uz",
-        },
+    registered = client.register(
+        email="uz@example.com",
+        login="uz_user",
+        language="uz",
     )
     assert registered.status_code == 200
     assert registered.json()["account"]["language"] == "uz"
@@ -406,14 +448,10 @@ def test_language_is_selected_on_registration_and_can_be_changed(client):
 
 @pytest.mark.parametrize("language", ["kk", "ky", "tg", "tk"])
 def test_central_asian_languages_are_supported_for_accounts(client, language):
-    registered = client.post(
-        "/api/auth/register",
-        json={
-            "login": f"user_{language}",
-            "email": f"{language}@example.com",
-            "password": "correct-horse",
-            "language": language,
-        },
+    registered = client.register(
+        email=f"{language}@example.com",
+        login=f"user_{language}",
+        language=language,
     )
     assert registered.status_code == 200
     assert registered.json()["account"]["language"] == language
@@ -1875,7 +1913,7 @@ def test_admin_site_settings_are_persisted_and_gate_registration(client, monkeyp
     assert memory.admin_audit_log.rows[-1]["status"] == "completed"
 
     rejected = client.post(
-        "/api/auth/register",
+        "/api/auth/register/request",
         json={
             "login": "new_user",
             "email": "new@example.com",

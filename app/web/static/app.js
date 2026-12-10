@@ -2142,11 +2142,20 @@
 
   /* ---------- регистрация и вход ---------- */
   let authMode = "register";
+  let pendingRegisterData = null;
   const atabs = [$("#atab-register"), $("#atab-login")];
+  function resetRegisterVerify() {
+    pendingRegisterData = null;
+    $("#auth-form").hidden = false;
+    $("#register-verify-form").hidden = true;
+    $("#register-code").value = "";
+    showMsg($("#register-verify-msg"), "");
+  }
   function setAuthMode(mode) {
     authMode = mode;
     const reg = mode === "register";
     atabs.forEach((t, i) => { t.setAttribute("aria-selected", String(reg === (i === 0))); t.tabIndex = reg === (i === 0) ? 0 : -1; });
+    resetRegisterVerify();
     $("#name-field").hidden = !reg;
     $("#language-field").hidden = !reg;
     $("#login-hint").hidden = !reg;
@@ -2218,16 +2227,67 @@
     if (!email) return showMsg(msg, "Введите электронную почту.");
     busy(btn, true);
     try {
-      const p = await api(`/api/auth/${authMode}`, {
+      if (authMode === "register") {
+        const payload = { login, name, email, password, language: $("#language-register").value };
+        const result = await api("/api/auth/register/request", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        pendingRegisterData = payload;
+        $("#auth-form").hidden = true;
+        $("#register-verify-form").hidden = false;
+        $("#register-code").value = "";
+        showMsg($("#register-verify-msg"), result.message || "Код подтверждения отправлен на указанный email.", true);
+        $("#register-code").focus();
+      } else {
+        const p = await api("/api/auth/login", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ login, email, password }),
+        });
+        $("#a-pass").value = "";
+        enter(p);
+      }
+    } catch (err) { showMsg(msg, err.message); }
+    finally { busy(btn, false); }
+  });
+
+  $("#register-verify-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = $("#register-verify-msg"), btn = $("#register-verify-submit");
+    const code = $("#register-code").value.trim();
+    showMsg(msg, "");
+    if (!pendingRegisterData) return resetRegisterVerify();
+    if (!/^[0-9]{6}$/.test(code)) return showMsg(msg, "Введите 6-значный код из письма.");
+    busy(btn, true);
+    try {
+      const p = await api("/api/auth/register/confirm", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(authMode === "register"
-          ? { login, name, email, password, language: $("#language-register").value }
-          : { login, email, password }),
+        body: JSON.stringify({ email: pendingRegisterData.email, code }),
       });
       $("#a-pass").value = "";
+      resetRegisterVerify();
       enter(p);
     } catch (err) { showMsg(msg, err.message); }
     finally { busy(btn, false); }
+  });
+
+  $("#register-resend").addEventListener("click", async () => {
+    const msg = $("#register-verify-msg"), btn = $("#register-resend");
+    if (!pendingRegisterData) return resetRegisterVerify();
+    showMsg(msg, "");
+    busy(btn, true);
+    try {
+      const result = await api("/api/auth/register/request", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(pendingRegisterData),
+      });
+      showMsg(msg, result.message || "Новый код отправлен на email.", true);
+    } catch (err) { showMsg(msg, err.message); }
+    finally { busy(btn, false); }
+  });
+
+  $("#register-back").addEventListener("click", () => {
+    resetRegisterVerify();
   });
 
   $("#forgot-account").addEventListener("click", () => {

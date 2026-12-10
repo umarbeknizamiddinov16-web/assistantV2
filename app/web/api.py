@@ -256,6 +256,9 @@ def _check_recovery_limit(ip: str) -> None:
     _limit("recovery-ip", ip, 5, 3600, "Слишком много запросов на восстановление. Попробуйте позже.")
 
 
+REGISTER_CODE_TTL = timedelta(minutes=15)
+REGISTER_CODE_MAX_ATTEMPTS = 5
+REGISTER_CODE_MAX_REQUESTS_PER_HOUR = 5
 RECOVERY_CODE_TTL = timedelta(minutes=15)
 RECOVERY_MAX_ATTEMPTS = 5
 RECOVERY_MAX_REQUESTS_PER_HOUR = 3
@@ -382,6 +385,11 @@ class RegisterIn(BaseModel):
     password: str = Field(max_length=200)
     name: str = Field(default="", max_length=80)
     language: Literal["ru", "uz", "kk", "ky", "tg", "tk"] = "ru"
+
+
+class RegisterConfirmIn(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    code: str = Field(pattern=r"^[0-9]{6}$")
 
 
 class LoginIn(BaseModel):
@@ -752,8 +760,8 @@ async def cancel_luna_action(action_id: str, request: Request):
     return {"ok": True}
 
 
-@router.post("/auth/register")
-async def register(body: RegisterIn, request: Request, response: Response):
+@router.post("/auth/register/request")
+async def request_registration_code(body: RegisterIn, request: Request):
     _check_auth_limit(_client_ip(request))
     site_settings = await _site_settings()
     if not site_settings["registration_enabled"]:
@@ -763,14 +771,119 @@ async def register(body: RegisterIn, request: Request, response: Response):
         raise HTTPException(422, LOGIN_RULES)
     if not accounts.valid_email(email):
         raise HTTPException(422, "Проверьте адрес электронной почты.")
-    if accounts.is_admin_email(email):
+    if accounts.is_admin_email(email) or await accounts.get_account_by_email(email):
         raise HTTPException(409, "Этот email уже зарегистрирован. Войдите в аккаунт.")
+    if await accounts.get_account_by_identifier(login):
+        raise HTTPException(409, "Этот логин уже занят. Выберите другой.")
     if len(body.password) < accounts.MIN_PASSWORD:
         raise HTTPException(422, f"Пароль должен быть не короче {accounts.MIN_PASSWORD} символов.")
+    if not settings.gmail_address.strip() or not settings.gmail_app_password.strip():
+        raise HTTPException(503, "Регистрация сейчас недоступна: не настроена отправка почты.")
+
+    now = datetime.now(timezone.utc)
+    previous = await mongo.registration_verifications.find_one({"_id": email})
+    created_at = previous.get("created_at") if previous else None
+    if created_at and created_at.tzinfo is None:
+        created_at = created_at.replace(tzinfo=timezone.utc)
+    in_window = bool(created_at and now - created_at < timedelta(hours=1))
+    request_count = previous.get("request_count", 0) if previous and in_window else 0
+    if request_count >= REGISTER_CODE_MAX_REQUESTS_PER_HOUR:
+        raise HTTPException(429, "Слишком много запросов кода. Попробуйте через час.")
+
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    request_id = secrets.token_hex(16)
     name = body.name.strip() or login  # имя попадает в подпись письма; по умолчанию это логин
+    window_start = created_at if in_window else now
+    pending = {
+        "_id": email,
+        "email": email,
+        "login": login,
+        "name": name,
+        "language": body.language,
+        "password_hash": await accounts.hash_password(body.password),
+        "request_id": request_id,
+        "code_hash": await accounts.hash_password(code),
+        "expires_at": now + REGISTER_CODE_TTL,
+        "cleanup_at": window_start + timedelta(hours=2),
+        "attempts": 0,
+        "created_at": window_start,
+        "request_count": request_count + 1,
+    }
+    await mongo.registration_verifications.update_one(
+        {"_id": email},
+        {"$set": {k: v for k, v in pending.items() if k != "_id"}, "$unset": {"used_at": ""}},
+        upsert=True,
+    )
+    try:
+        await asyncio.to_thread(
+            send_email,
+            email,
+            "Код подтверждения регистрации SmartAI",
+            f"Ваш код подтверждения: {code}\n\n"
+            "Введите его на странице регистрации SmartAI в течение 15 минут. "
+            "Если вы не регистрировались, проигнорируйте это письмо.",
+        )
+    except EmailDeliveryError:
+        log.exception("Registration verification email delivery failed.")
+        raise HTTPException(503, "Не удалось отправить код на email. Проверьте адрес и попробуйте ещё раз.")
+
+    return {"ok": True, "email": email, "message": "Код подтверждения отправлен на указанный email."}
+
+
+@router.post("/auth/register/confirm")
+async def confirm_registration(body: RegisterConfirmIn, request: Request, response: Response):
+    _check_auth_limit(_client_ip(request))
+    site_settings = await _site_settings()
+    if not site_settings["registration_enabled"]:
+        raise HTTPException(403, "Регистрация временно отключена администратором.")
+    email = accounts.normalize_email(body.email)
+    if not accounts.valid_email(email):
+        raise HTTPException(422, "Проверьте адрес электронной почты.")
+
+    now = datetime.now(timezone.utc)
+    pending = await mongo.registration_verifications.find_one({
+        "_id": email,
+        "expires_at": {"$gt": now},
+        "attempts": {"$lt": REGISTER_CODE_MAX_ATTEMPTS},
+        "used_at": {"$exists": False},
+    })
+    invalid_code = HTTPException(422, "Неверный или просроченный код подтверждения.")
+    code_valid = await accounts.verify_password(
+        body.code,
+        pending["code_hash"] if pending else None,
+    )
+    if not pending or not code_valid:
+        if pending:
+            await mongo.registration_verifications.update_one(
+                {
+                    "_id": email,
+                    "request_id": pending["request_id"],
+                    "attempts": {"$lt": REGISTER_CODE_MAX_ATTEMPTS},
+                },
+                {"$inc": {"attempts": 1}},
+            )
+        raise invalid_code
+
+    claimed = await mongo.registration_verifications.update_one(
+        {
+            "_id": email,
+            "request_id": pending["request_id"],
+            "expires_at": {"$gt": now},
+            "attempts": {"$lt": REGISTER_CODE_MAX_ATTEMPTS},
+            "used_at": {"$exists": False},
+        },
+        {"$set": {"used_at": now}},
+    )
+    if claimed.modified_count != 1:
+        raise invalid_code
+
     try:
         acc = await accounts.create_account(
-            name, email, body.password, login, language=body.language
+            pending["name"],
+            email,
+            login=pending["login"],
+            password_hash=pending["password_hash"],
+            language=pending.get("language") or "ru",
         )
     except accounts.AccountConflict as e:
         if e.field == "login":

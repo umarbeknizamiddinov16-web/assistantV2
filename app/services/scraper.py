@@ -165,7 +165,8 @@ class VacancyScraper:
         return results
 
     async def _search_other_sources(self, filters: dict, per_source: int) -> list[dict]:
-        keyword = ", ".join((filters.get("keywords") or [])[:3]).strip()
+        raw_keywords = [str(k).strip() for k in (filters.get("keywords") or []) if str(k).strip()]
+        keyword = raw_keywords[0] if raw_keywords else ""
         if not keyword or per_source <= 0:
             return []
         candidate_limit = min(per_source * 5, 50)
@@ -376,8 +377,8 @@ class VacancyScraper:
 
     async def _search_jsearch(self, keyword: str, location: str, limit: int) -> list[dict]:
         payload = await self._source_json(
-            "https://jsearch.p.rapidapi.com/search",
-            params={"query": f"{keyword} {location}".strip(), "page": "1", "num_pages": "1"},
+            "https://jsearch.p.rapidapi.com/search-v2",
+            params={"query": f"{keyword} {location}".strip(), "num_pages": "1"},
             headers={"X-RapidAPI-Key": settings.rapidapi_key, "X-RapidAPI-Host": "jsearch.p.rapidapi.com"},
         )
         items = payload.get("data") or []

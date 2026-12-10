@@ -98,6 +98,18 @@
             <p class="msg" id="auth-msg" role="alert" hidden></p>
             <button class="btn btn--primary btn--lg" id="auth-submit" type="submit">Создать аккаунт</button>
           </form>
+          <form class="auth-verify" id="register-verify-form" hidden novalidate>
+            <p class="muted" id="register-verify-note">Мы отправили 6-значный код на ваш email. Введите его ниже для завершения регистрации.</p>
+            <div class="field">
+              <label for="register-code">Код подтверждения</label>
+              <input id="register-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+              <span class="hint">Код действует 15 минут.</span>
+            </div>
+            <p class="msg" id="register-verify-msg" role="alert" hidden></p>
+            <button class="btn btn--primary btn--lg" id="register-verify-submit" type="submit">Подтвердить и создать аккаунт</button>
+            <button class="btn btn--ghost" id="register-resend" type="button">Отправить код повторно</button>
+            <button class="btn btn--ghost" id="register-back" type="button">Изменить данные</button>
+          </form>
           <button class="btn btn--ghost" id="forgot-account" type="button" hidden>Забыли логин или пароль?</button>
           <section class="auth-recovery" id="account-recovery" hidden aria-labelledby="recovery-title">
             <h2 id="recovery-title">Восстановление аккаунта</h2>

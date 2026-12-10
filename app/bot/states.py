@@ -25,6 +25,7 @@ class AuthStates(StatesGroup):
     reg_login = State()
     reg_password = State()
     reg_email = State()
+    reg_email_code = State()
     reg_name = State()
     login_ident = State()
     login_email = State()

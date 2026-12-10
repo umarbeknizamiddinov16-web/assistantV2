@@ -3,8 +3,10 @@
 Аккаунт общий с сайтом (коллекция web_accounts): бот привязывается к нему по telegram_id,
 а резюме и фильтры лежат под user_key аккаунта, поэтому сайт и бот видят одни и те же данные.
 """
+import asyncio
 import html
 import logging
+import secrets
 import time
 from collections import defaultdict, deque
 from typing import Any, Awaitable, Callable
@@ -18,6 +20,8 @@ from aiogram.types import CallbackQuery, Message, TelegramObject
 from app import repositories as repo
 from app.bot import keyboards as kb
 from app.bot.states import AuthStates
+from app.config import settings
+from app.services.email_service import EmailDeliveryError, send_email
 from app.web import accounts
 
 log = logging.getLogger(__name__)
@@ -141,7 +145,7 @@ async def cb_register(cb: CallbackQuery, state: FSMContext, account: dict | None
 async def _start_register(message: Message, state: FSMContext) -> None:
     await state.clear()
     await state.set_state(AuthStates.reg_login)
-    await message.answer(f"Шаг 1/4. Придумайте логин.\n{LOGIN_RULES}\nОтмена: /cancel")
+    await message.answer(f"Шаг 1/5. Придумайте логин.\n{LOGIN_RULES}\nОтмена: /cancel")
 
 
 @router.message(AuthStates.reg_login, F.text)
@@ -156,7 +160,7 @@ async def reg_login(message: Message, state: FSMContext) -> None:
     await state.update_data(login=login)
     await state.set_state(AuthStates.reg_password)
     await message.answer(
-        "Шаг 2/4. Придумайте пароль (не короче "
+        "Шаг 2/5. Придумайте пароль (не короче "
         f"{accounts.MIN_PASSWORD} символов). Я сразу удалю это сообщение из чата."
     )
 
@@ -171,7 +175,11 @@ async def reg_password(message: Message, state: FSMContext) -> None:
     # в памяти FSM хранится только хэш, пароль в открытом виде не сохраняется
     await state.update_data(password_hash=await accounts.hash_password(password))
     await state.set_state(AuthStates.reg_email)
-    await message.answer("Пароль принят, сообщение удалено.\nШаг 3/4. Введите email.")
+    await message.answer("Пароль принят, сообщение удалено.\nШаг 3/5. Введите email.")
+
+
+REGISTER_CODE_TTL_SECONDS = 15 * 60
+REGISTER_CODE_MAX_ATTEMPTS = 5
 
 
 @router.message(AuthStates.reg_email, F.text)
@@ -180,13 +188,74 @@ async def reg_email(message: Message, state: FSMContext) -> None:
     if not accounts.valid_email(email):
         await message.answer("Проверьте адрес электронной почты и отправьте ещё раз.")
         return
-    if await accounts.get_account_by_identifier(email):
+    if accounts.is_admin_email(email) or await accounts.get_account_by_identifier(email):
         await message.answer("Этот email уже зарегистрирован. Введите другой или нажмите /login, чтобы войти.")
         return
-    await state.update_data(email=email)
+    if not settings.gmail_address.strip() or not settings.gmail_app_password.strip():
+        await message.answer("Регистрация временно недоступна: не настроена отправка почты.")
+        return
+    if _limited("reg_email_code", message.from_user.id, 5, 3600):
+        await message.answer("Слишком много запросов кода. Попробуйте через час.")
+        return
+
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    try:
+        await asyncio.to_thread(
+            send_email,
+            email,
+            "Код подтверждения регистрации SmartAI",
+            f"Ваш код подтверждения: {code}\n\n"
+            "Введите его в Telegram-боте SmartAI в течение 15 минут. "
+            "Если вы не регистрировались, проигнорируйте это письмо.",
+        )
+    except EmailDeliveryError:
+        await message.answer("Не удалось отправить код на email. Проверьте адрес и отправьте ещё раз.")
+        return
+
+    await state.update_data(
+        email=email,
+        email_code_hash=await accounts.hash_password(code),
+        email_code_expires_at=time.time() + REGISTER_CODE_TTL_SECONDS,
+        email_code_attempts=0,
+        email_verified=False,
+    )
+    await state.set_state(AuthStates.reg_email_code)
+    await message.answer(
+        f"Шаг 4/5. Мы отправили 6-значный код на <b>{_esc(email)}</b>.\n"
+        "Введите код из письма (действует 15 минут). Отмена: /cancel"
+    )
+
+
+@router.message(AuthStates.reg_email_code, F.text)
+async def reg_email_code(message: Message, state: FSMContext) -> None:
+    code = (message.text or "").strip()
+    if len(code) != 6 or not code.isdigit():
+        await message.answer("Введите 6-значный код из письма.")
+        return
+    data = await state.get_data()
+    if time.time() > float(data.get("email_code_expires_at") or 0):
+        await state.set_state(AuthStates.reg_email)
+        await message.answer("Срок действия кода истёк. Введите email ещё раз, чтобы получить новый код.")
+        return
+    attempts = int(data.get("email_code_attempts") or 0)
+    if attempts >= REGISTER_CODE_MAX_ATTEMPTS:
+        await state.clear()
+        await message.answer("Превышено число попыток. Начните регистрацию заново: /register", reply_markup=kb.auth_kb())
+        return
+    if not await accounts.verify_password(code, data.get("email_code_hash")):
+        attempts += 1
+        await state.update_data(email_code_attempts=attempts)
+        if attempts >= REGISTER_CODE_MAX_ATTEMPTS:
+            await state.clear()
+            await message.answer("Превышено число попыток. Начните регистрацию заново: /register", reply_markup=kb.auth_kb())
+            return
+        await message.answer("Неверный код. Попробуйте ещё раз.")
+        return
+
+    await state.update_data(email_verified=True, email_code_hash=None)
     await state.set_state(AuthStates.reg_name)
     await message.answer(
-        "Шаг 4/4. Как вас зовут? Имя подставится в подпись сопроводительного письма. "
+        "Email подтверждён!\nШаг 5/5. Как вас зовут? Имя подставится в подпись сопроводительного письма. "
         "Можно пропустить: тогда будет использован логин.",
         reply_markup=kb.skip_name_kb(),
     )
@@ -211,7 +280,7 @@ async def _finish_register(message: Message, state: FSMContext, telegram_id: int
         return
     data = await state.get_data()
     login = data.get("login")
-    if not (login and data.get("email") and data.get("password_hash")):
+    if not (login and data.get("email") and data.get("password_hash") and data.get("email_verified")):
         await state.clear()
         await message.answer("Данные регистрации потерялись. Начните заново: /register", reply_markup=kb.auth_kb())
         return

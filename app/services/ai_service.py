@@ -334,10 +334,11 @@ class AIService:
             client = self._openrouter_client
             provider = "OpenRouter"
 
+        token_key = "max_tokens" if use_openrouter else "max_completion_tokens"
         payload = {
             "model": model,
             "temperature": temperature,
-            "max_tokens": max_tokens,
+            token_key: max_tokens,
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": user_prompt},
@@ -364,6 +365,9 @@ class AIService:
                 raise AIError(
                     f"{provider} отклонил запрос ({r.status_code}): проверьте ключ и доступ к API. {r.text[:200]}"
                 )
+            if r.status_code == 400 and "temperature" in r.text and "temperature" in payload:
+                payload = {k: v for k, v in payload.items() if k != "temperature"}
+                continue
             if r.status_code in (400, 404):
                 raise ModelUnavailableError(f"модель {model} недоступна ({r.status_code}): {r.text[:200]}")
             if r.status_code >= 400:

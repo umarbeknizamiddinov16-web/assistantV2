@@ -61,6 +61,7 @@ class Mongo:
             await self.web_sessions.create_index("expires_at", expireAfterSeconds=0)
             await self.purchase_pins.create_index("cleanup_at", expireAfterSeconds=0)
             await self.account_recoveries.create_index("cleanup_at", expireAfterSeconds=0)
+            await self.registration_verifications.create_index("cleanup_at", expireAfterSeconds=0)
             await self.admin_audit_log.create_index([("created_at", DESCENDING)])
             await self.admin_pending_actions.create_index("expires_at", expireAfterSeconds=0)
             await self.admin_pending_actions.create_index([("actor_id", ASCENDING), ("status", ASCENDING)])
@@ -142,6 +143,10 @@ class Mongo:
     @property
     def account_recoveries(self):
         return self.db["account_recoveries"]
+
+    @property
+    def registration_verifications(self):
+        return self.db["registration_verifications"]
 
     @property
     def admin_audit_log(self):
