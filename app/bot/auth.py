@@ -21,7 +21,7 @@ from app import repositories as repo
 from app.bot import keyboards as kb
 from app.bot.states import AuthStates
 from app.config import settings
-from app.services.email_service import EmailDeliveryError, send_email
+from app.services.email_service import EmailDeliveryError, is_email_configured, send_email
 from app.web import accounts
 
 log = logging.getLogger(__name__)
@@ -191,7 +191,7 @@ async def reg_email(message: Message, state: FSMContext) -> None:
     if accounts.is_admin_email(email) or await accounts.get_account_by_identifier(email):
         await message.answer("Этот email уже зарегистрирован. Введите другой или нажмите /login, чтобы войти.")
         return
-    if not settings.gmail_address.strip() or not settings.gmail_app_password.strip():
+    if not is_email_configured():
         await message.answer("Регистрация временно недоступна: не настроена отправка почты.")
         return
     if _limited("reg_email_code", message.from_user.id, 5, 3600):

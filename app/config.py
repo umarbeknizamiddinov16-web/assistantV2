@@ -35,6 +35,11 @@ class Settings(BaseSettings):
     gmail_address: str = ""
     gmail_app_password: str = ""
     gmail_sender_name: str = "SmartAI Assistent"
+    brevo_api_key: str = ""
+    resend_api_key: str = ""
+    resend_from: str = ""
+    email_webhook_url: str = ""
+    email_webhook_secret: str = ""
     purchase_demo_mode: bool = False
     purchase_demo_password: str = ""
     adzuna_app_id: str = ""
@@ -60,6 +65,7 @@ class Settings(BaseSettings):
     @field_validator(
         "mongodb_url", "telegram_bot_token", "openai_api_key", "openrouter_api_key",
         "rapidapi_key", "serpapi_api_key", "jooble_api_key", "adzuna_app_id", "adzuna_app_key",
+        "brevo_api_key", "resend_api_key", "email_webhook_secret",
         mode="before"
     )
     @classmethod

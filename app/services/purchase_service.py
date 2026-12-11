@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 from app.config import settings
 from app.db import mongo
-from app.services.email_service import EmailDeliveryError, send_email
+from app.services.email_service import EmailDeliveryError, is_email_configured, send_email
 
 SPRINT_DAYS = 15
 PIN_MINUTES = 10
@@ -41,7 +41,7 @@ def ensure_email_configured(*, password_demo: bool = False) -> None:
     ensure_purchase_flow_enabled(password_demo=password_demo)
     if password_demo and settings.purchase_demo_password:
         return
-    if not settings.purchase_demo_mode and (not settings.gmail_address or not settings.gmail_app_password):
+    if not settings.purchase_demo_mode and not is_email_configured():
         raise PurchaseError(EMAIL_NOT_CONFIGURED)
 
 

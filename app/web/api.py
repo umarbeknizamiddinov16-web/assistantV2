@@ -28,7 +28,7 @@ from app import repositories as repo
 from app.config import settings
 from app.db import mongo
 from app.services.ai_service import AIConfigurationError, AIError
-from app.services.email_service import EmailDeliveryError, send_email
+from app.services.email_service import EmailDeliveryError, is_email_configured, send_email
 from app.services import admin_assistant
 from app.services import chat_moderation
 from app.services.live_service import LiveSessionError, create_live_session
@@ -777,7 +777,7 @@ async def request_registration_code(body: RegisterIn, request: Request):
         raise HTTPException(409, "Этот логин уже занят. Выберите другой.")
     if len(body.password) < accounts.MIN_PASSWORD:
         raise HTTPException(422, f"Пароль должен быть не короче {accounts.MIN_PASSWORD} символов.")
-    if not settings.gmail_address.strip() or not settings.gmail_app_password.strip():
+    if not is_email_configured():
         raise HTTPException(503, "Регистрация сейчас недоступна: не настроена отправка почты.")
 
     now = datetime.now(timezone.utc)
@@ -911,7 +911,7 @@ async def request_account_recovery(body: RecoveryRequestIn, request: Request):
     email = accounts.normalize_email(body.email)
     if not accounts.valid_email(email):
         raise HTTPException(422, "Проверьте адрес электронной почты.")
-    if not settings.gmail_address.strip() or not settings.gmail_app_password.strip():
+    if not is_email_configured():
         raise HTTPException(503, "Восстановление сейчас недоступно: не настроена отправка почты.")
 
     account = await mongo.web_accounts.find_one({"email": email})
